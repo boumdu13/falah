@@ -37,6 +37,5 @@ L'application **Falah (فلاح)** est conçue dans le respect absolu de votre v
 
 ---
 
-**Contact / الدعم :** https://github.com/boumdu13/falah/blob/main/SUPPORT.md
-/boumdu13/falah/blob/main/SUPPORT.md
-
+**Contact / الدعم :**
+[https://github.com/boumdu13/falah/blob/main/SUPPORT.md](https://github.com/boumdu13/falah/blob/main/SUPPORT.md)
