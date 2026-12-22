@@ -47,4 +47,4 @@ For any questions, suggestions, or technical issues, please contact us directly 
 
 ## 🔒 Confidentialité / الخصوصية / Privacy
 Consultez notre politique de confidentialité complète :  
-[Politique de confidentialité — Falah | فلاح](https://github.com)
+[Politique de confidentialité — Falah | فلاح](https://github.com/boumdu13/falah/blob/main/PRIVACY.md)

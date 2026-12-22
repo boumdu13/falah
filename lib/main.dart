@@ -399,30 +399,6 @@ Prayer.isha => 15,
 _ => 0,
 };
 }
-Future _scheduleTestAdhan5s() async {
-HapticFeedback.heavyImpact();
-final triggerTime = DateTime.now().add(const Duration(seconds: 5));
-await NotificationService.schedulePrayerNotification(
-id: 999,
-title:
-'${AppStrings.t(widget.lang, 'appName')} • ${AppStrings.t(widget.lang, _selectedMuezzin)}',
-body: AppStrings.t(widget.lang, 'nextPrayer'),
-scheduledTime: triggerTime,
-mode: PrayerAlertMode.adhan,
-muezzinId: _selectedMuezzin,
-);
-if (mounted) {
-ScaffoldMessenger.of(context).showSnackBar(
-SnackBar(
-backgroundColor: const Color(0xFF2E8B57),
-content: Text(
-AppStrings.t(widget.lang, 'testScheduled'),
-style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
-),
-),
-);
-}
-}
 Future _scheduleAllNotifications() async {
 await NotificationService.cancelAll();
 final params = CalculationMethod.muslim_world_league.getParameters();
@@ -857,37 +833,6 @@ const SizedBox(width: 5),
 Text(
 AppStrings.t(lang,
 _isPreviewPlaying ? 'stopAdhan' : 'playAdhan'),
-style: TextStyle(
-fontSize: scaleSize(context, 14),
-fontWeight: FontWeight.bold,
-color: Colors.white,
-),
-),
-],
-),
-),
-),
-const SizedBox(width: 8),
-GestureDetector(
-onTap: _scheduleTestAdhan5s,
-child: Container(
-padding:
-const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-decoration: BoxDecoration(
-color: const Color(0xFF2E8B57),
-borderRadius: BorderRadius.circular(16),
-),
-child: Row(
-mainAxisSize: MainAxisSize.min,
-children: [
-Icon(
-Icons.notifications_active_rounded,
-color: Colors.white,
-size: scaleSize(context, 19),
-),
-const SizedBox(width: 5),
-Text(
-AppStrings.t(lang, 'testAlarm'),
 style: TextStyle(
 fontSize: scaleSize(context, 14),
 fontWeight: FontWeight.bold,
