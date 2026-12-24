@@ -718,6 +718,11 @@ Prayer.isha: 15,
 void initState() {
 super.initState();
 WidgetsBinding.instance.addObserver(this);
+    _audioChannel.setMethodCallHandler((call) async {
+      if (call.method == 'onAdhanFinished' && mounted) {
+        setState(() => _isPlaying = false);
+      }
+    });
 _city = AppStrings.t(widget.lang, 'defaultCity');
 _loadLandmark();
 _mosqueTimer = Timer.periodic(const Duration(seconds: 5), (_) {
@@ -985,7 +990,12 @@ SnackBar(content: Text(AppStrings.t(widget.lang, 'testLockHint'))),
         if (res == 'OK') {
           if (mounted) setState(() { _isPlaying = true; });
         } else {
-          if (mounted) setState(() { _isPlaying = false; });
+          if (mounted) {
+            setState(() { _isPlaying = false; });
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Audio: $res')),
+            );
+          }
         }
       }
     } catch (e) {
