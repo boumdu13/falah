@@ -627,11 +627,11 @@ child: Padding(
 padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 20),
 child: Column(
 children: [
-const Spacer(),
+const SizedBox(height: 16),
 Center(
 child: Image.asset(
 'assets/icon/falah_simple.png',
-width: 210,
+width: 72,
 fit: BoxFit.contain,
 ),
 ),

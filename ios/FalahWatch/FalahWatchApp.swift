@@ -6,7 +6,7 @@ struct FalahWatchApp: App {
 
     var body: some Scene {
         WindowGroup {
-            WatchMainView(store: store)
+            WatchPrayersView(store: store)
         }
     }
 }

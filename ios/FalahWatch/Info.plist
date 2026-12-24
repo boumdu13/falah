@@ -17,9 +17,9 @@
 	<key>CFBundlePackageType</key>
 	<string>$(PRODUCT_BUNDLE_TYPE)</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.0</string>
+	<string>1.1.0</string>
 	<key>CFBundleVersion</key>
-	<string>1</string>
+	<string>2</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Falah utilise votre position sur Apple Watch pour orienter la boussole vers la Qibla.</string>
 	<key>WKApplication</key>

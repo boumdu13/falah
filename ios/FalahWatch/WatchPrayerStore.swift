@@ -1,104 +1,225 @@
 import Foundation
-import CoreLocation
+import Combine
 import WatchConnectivity
+import CoreLocation
 import WatchKit
+import WidgetKit
 
 final class WatchPrayerStore: NSObject, ObservableObject, WCSessionDelegate, CLLocationManagerDelegate {
     @Published var city: String = "Tlemcen"
-    @Published var lang: String = "ar"
-    @Published var fajr: String = "06:28"
-    @Published var sunrise: String = "08:01"
-    @Published var dhuhr: String = "13:07"
-    @Published var asr: String = "15:52"
-    @Published var maghrib: String = "18:13"
-    @Published var isha: String = "19:37"
-    @Published var qiblaAngle: Double = 0
+    @Published var lang: String = "fr"
+    @Published var fajr: String = "--:--"
+    @Published var sunrise: String = "--:--"
+    @Published var dhuhr: String = "--:--"
+    @Published var asr: String = "--:--"
+    @Published var maghrib: String = "--:--"
+    @Published var isha: String = "--:--"
+    @Published var qiblaAngle: Double = 0.0
     @Published var isAligned: Bool = false
 
     private var lat: Double = 34.8828
     private var lon: Double = -1.3167
-    private var wasAligned = false
-    private let locManager = CLLocationManager()
+    private var fajrAngle: Double = 18.0
+    private var ishaAngle: Double = 17.0
+    private var heading: Double = 0.0
+    private var wasAligned: Bool = false
+    private var hasRemotePayload: Bool = false
+    private let locationManager = CLLocationManager()
+    private let suiteName = "group.com.falah.app.shared"
 
     override init() {
         super.init()
-        loadCached()
+        loadCache()
+        if !hasRemotePayload {
+            computeLocalPrayers()
+        }
+        recalcQibla()
         if WCSession.isSupported() {
-            WCSession.default.delegate = self
-            WCSession.default.activate()
+            let session = WCSession.default
+            session.delegate = self
+            session.activate()
         }
-        locManager.delegate = self
-        locManager.requestWhenInUseAuthorization()
-        locManager.startUpdatingLocation()
+        locationManager.delegate = self
+        locationManager.requestWhenInUseAuthorization()
         if CLLocationManager.headingAvailable() {
-            locManager.startUpdatingHeading()
+            locationManager.startUpdatingHeading()
+        }
+        locationManager.startUpdatingLocation()
+    }
+
+    private func loadCache() {
+        let d = UserDefaults(suiteName: suiteName) ?? UserDefaults.standard
+        if let c = d.string(forKey: "w_city") { city = c }
+        if let l = d.string(forKey: "w_lang") { lang = l }
+        let savedLat = d.double(forKey: "w_lat")
+        let savedLon = d.double(forKey: "w_lon")
+        if savedLat != 0 || savedLon != 0 {
+            lat = savedLat
+            lon = savedLon
+        }
+        if let f = d.string(forKey: "w_fajr"), f != "06:12" {
+            fajr = f
+            sunrise = d.string(forKey: "w_sunrise") ?? sunrise
+            dhuhr = d.string(forKey: "w_dhuhr") ?? dhuhr
+            asr = d.string(forKey: "w_asr") ?? asr
+            maghrib = d.string(forKey: "w_maghrib") ?? maghrib
+            isha = d.string(forKey: "w_isha") ?? isha
+            hasRemotePayload = true
         }
     }
 
-    private func loadCached() {
-        let d = UserDefaults.standard
-        city = d.string(forKey: "city") ?? city
-        lang = d.string(forKey: "lang") ?? lang
-        fajr = d.string(forKey: "fajr") ?? fajr
-        sunrise = d.string(forKey: "sunrise") ?? sunrise
-        dhuhr = d.string(forKey: "dhuhr") ?? dhuhr
-        asr = d.string(forKey: "asr") ?? asr
-        maghrib = d.string(forKey: "maghrib") ?? maghrib
-        isha = d.string(forKey: "isha") ?? isha
-        if d.object(forKey: "lat") != nil { lat = d.double(forKey: "lat") }
-        if d.object(forKey: "lon") != nil { lon = d.double(forKey: "lon") }
+    private func saveToDefaults() {
+        let d = UserDefaults(suiteName: suiteName) ?? UserDefaults.standard
+        d.set(city, forKey: "w_city")
+        d.set(lang, forKey: "w_lang")
+        d.set(fajr, forKey: "w_fajr")
+        d.set(sunrise, forKey: "w_sunrise")
+        d.set(dhuhr, forKey: "w_dhuhr")
+        d.set(asr, forKey: "w_asr")
+        d.set(maghrib, forKey: "w_maghrib")
+        d.set(isha, forKey: "w_isha")
+        d.set(lat, forKey: "w_lat")
+        d.set(lon, forKey: "w_lon")
     }
 
-    func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {}
-
-
-func session(_ session: WCSession, didReceiveApplicationContext applicationContext: [String: Any]) {
-DispatchQueue.main.async {
-let d = UserDefaults.standard
-if let v = applicationContext["city"] as? String { self.city = v; d.set(v, forKey: "city") }
-if let v = applicationContext["lang"] as? String { self.lang = v; d.set(v, forKey: "lang") }
-if let v = applicationContext["fajr"] as? String { self.fajr = v; d.set(v, forKey: "fajr") }
-if let v = applicationContext["sunrise"] as? String { self.sunrise = v; d.set(v, forKey: "sunrise") }
-if let v = applicationContext["dhuhr"] as? String { self.dhuhr = v; d.set(v, forKey: "dhuhr") }
-if let v = applicationContext["asr"] as? String { self.asr = v; d.set(v, forKey: "asr") }
-if let v = applicationContext["maghrib"] as? String { self.maghrib = v; d.set(v, forKey: "maghrib") }
-if let v = applicationContext["isha"] as? String { self.isha = v; d.set(v, forKey: "isha") }
-if let v = applicationContext["lat"] as? Double { self.lat = v; d.set(v, forKey: "lat") }
-if let v = applicationContext["lon"] as? Double { self.lon = v; d.set(v, forKey: "lon") }
-}
-}
-func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        if let loc = locations.last {
-            self.lat = loc.coordinate.latitude
-            self.lon = loc.coordinate.longitude
-            UserDefaults.standard.set(self.lat, forKey: "lat")
-            UserDefaults.standard.set(self.lon, forKey: "lon")
+    private func applyPayload(_ payload: [String: Any]) {
+        DispatchQueue.main.async {
+            if let v = payload["city"] as? String { self.city = v }
+            if let v = payload["lang"] as? String { self.lang = v }
+            if let v = payload["fajr"] as? String { self.fajr = v }
+            if let v = payload["sunrise"] as? String { self.sunrise = v }
+            if let v = payload["dhuhr"] as? String { self.dhuhr = v }
+            if let v = payload["asr"] as? String { self.asr = v }
+            if let v = payload["maghrib"] as? String { self.maghrib = v }
+            if let v = payload["isha"] as? String { self.isha = v }
+            if let la = payload["lat"] as? Double, let lo = payload["lon"] as? Double {
+                self.lat = la
+                self.lon = lo
+            }
+            self.hasRemotePayload = true
+            self.saveToDefaults()
+            self.recalcQibla()
+            WidgetCenter.shared.reloadAllTimelines()
         }
+    }
+
+    func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {
+        let ctx = session.receivedApplicationContext
+        if !ctx.isEmpty { applyPayload(ctx) }
+    }
+
+    func session(_ session: WCSession, didReceiveApplicationContext applicationContext: [String: Any]) {
+        applyPayload(applicationContext)
+    }
+
+    func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
+        applyPayload(message)
+    }
+
+    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        guard let loc = locations.last else { return }
+        lat = loc.coordinate.latitude
+        lon = loc.coordinate.longitude
+        if !hasRemotePayload {
+            computeLocalPrayers()
+        }
+        recalcQibla()
     }
 
     func locationManager(_ manager: CLLocationManager, didUpdateHeading newHeading: CLHeading) {
-let heading = newHeading.trueHeading >= 0 ? newHeading.trueHeading : newHeading.magneticHeading
-let bearing = qiblaBearing(lat: lat, lon: lon)
-var diff = (bearing - heading).truncatingRemainder(dividingBy: 360)
-if diff > 180 { diff -= 360 }
-if diff < -180 { diff += 360 }
-DispatchQueue.main.async {
-self.qiblaAngle = diff
-let aligned = abs(diff) <= 2.0
-self.isAligned = aligned
-if aligned && !self.wasAligned {
-WKInterfaceDevice.current().play(.success)
-}
-self.wasAligned = aligned
-}
-}
-private func qiblaBearing(lat: Double, lon: Double) -> Double {
-let kLat = 21.4225 * .pi / 180
-let kLon = 39.8262 * .pi / 180
-let l1 = lat * .pi / 180
-let dLon = kLon - (lon * .pi / 180)
-let y = sin(dLon) * cos(kLat)
-let x = cos(l1) * sin(kLat) - sin(l1) * cos(kLat) * cos(dLon)
-return (atan2(y, x) * 180 / .pi + 360).truncatingRemainder(dividingBy: 360)
-}
+        heading = newHeading.trueHeading >= 0 ? newHeading.trueHeading : newHeading.magneticHeading
+        recalcQibla()
+    }
+
+    // Calcul astronomique NOAA / Adhan autonome pour la date du jour et les coordonnées GPS
+    func computeLocalPrayers(for date: Date = Date()) {
+        let cal = Calendar(identifier: .gregorian)
+        let tzSeconds = Double(TimeZone.current.secondsFromGMT(for: date))
+        let tzHours = tzSeconds / 3600.0
+        let comps = cal.dateComponents([.year, .month, .day], from: date)
+        guard let y = comps.year, let m = comps.month, let d = comps.day else { return }
+
+        let jd = julianDay(year: y, month: m, day: d) - lon / (15.0 * 24.0)
+        let dSun = jd - 2451545.0
+        let g = fixAngle(357.529 + 0.98560028 * dSun)
+        let q = fixAngle(280.459 + 0.98564736 * dSun)
+        let L = fixAngle(q + 1.915 * sin(deg2rad(g)) + 0.020 * sin(deg2rad(2 * g)))
+        let e = 23.439 - 0.00000036 * dSun
+        let ra = rad2deg(atan2(cos(deg2rad(e)) * sin(deg2rad(L)), cos(deg2rad(L)))) / 15.0
+        let eqt = q / 15.0 - fixHour(ra)
+        let decl = rad2deg(asin(sin(deg2rad(e)) * sin(deg2rad(L))))
+
+        let transit = 12.0 + tzHours - lon / 15.0 - eqt
+        let fajrT = transit - sunAngleTime(angle: fajrAngle, decl: decl, lat: lat)
+        let sunriseT = transit - sunAngleTime(angle: 0.833, decl: decl, lat: lat)
+        let dhuhrT = transit + (1.0 / 60.0)
+        let asrT = transit + asrTime(factor: 1.0, decl: decl, lat: lat)
+        let maghribT = transit + sunAngleTime(angle: 0.833, decl: decl, lat: lat)
+        let ishaT = transit + sunAngleTime(angle: ishaAngle, decl: decl, lat: lat)
+
+        fajr = formatTime(fajrT)
+        sunrise = formatTime(sunriseT)
+        dhuhr = formatTime(dhuhrT)
+        asr = formatTime(asrT)
+        maghrib = formatTime(maghribT)
+        isha = formatTime(ishaT)
+
+        saveToDefaults()
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    private func julianDay(year: Int, month: Int, day: Int) -> Double {
+        var y = year, m = month
+        if m <= 2 { y -= 1; m += 12 }
+        let a = floor(Double(y) / 100.0)
+        let b = 2.0 - a + floor(a / 4.0)
+        return floor(365.25 * Double(y + 4716)) + floor(30.6001 * Double(m + 1)) + Double(day) + b - 1524.5
+    }
+
+    private func sunAngleTime(angle: Double, decl: Double, lat: Double) -> Double {
+        let num = -sin(deg2rad(angle)) - sin(deg2rad(decl)) * sin(deg2rad(lat))
+        let den = cos(deg2rad(decl)) * cos(deg2rad(lat))
+        let val = max(-1.0, min(1.0, num / den))
+        return rad2deg(acos(val)) / 15.0
+    }
+
+    private func asrTime(factor: Double, decl: Double, lat: Double) -> Double {
+        let angle = -rad2deg(atan(1.0 / (factor + tan(deg2rad(abs(lat - decl))))))
+        return sunAngleTime(angle: angle, decl: decl, lat: lat)
+    }
+
+    private func formatTime(_ hours: Double) -> String {
+        let h = fixHour(hours + 0.5 / 60.0)
+        let hh = Int(floor(h))
+        let mm = Int(floor((h - Double(hh)) * 60.0))
+        return String(format: "%02d:%02d", hh, mm)
+    }
+
+    private func deg2rad(_ d: Double) -> Double { d * .pi / 180.0 }
+    private func rad2deg(_ r: Double) -> Double { r * 180.0 / .pi }
+    private func fixAngle(_ a: Double) -> Double { a - 360.0 * floor(a / 360.0) }
+    private func fixHour(_ a: Double) -> Double { a - 24.0 * floor(a / 24.0) }
+
+    private func recalcQibla() {
+        let kaabaLat = 21.422487 * .pi / 180.0
+        let kaabaLon = 39.826206 * .pi / 180.0
+        let userLat = lat * .pi / 180.0
+        let userLon = lon * .pi / 180.0
+        let dLon = kaabaLon - userLon
+        let y = sin(dLon) * cos(kaabaLat)
+        let x = cos(userLat) * sin(kaabaLat) - sin(userLat) * cos(kaabaLat) * cos(dLon)
+        var bearing = atan2(y, x) * 180.0 / .pi
+        if bearing < 0 { bearing += 360.0 }
+        var diff = bearing - heading
+        while diff > 180 { diff -= 360 }
+        while diff < -180 { diff += 360 }
+
+        let aligned = abs(diff) <= 5.0
+        if aligned && !wasAligned {
+            WKInterfaceDevice.current().play(.success)
+        }
+        wasAligned = aligned
+        qiblaAngle = diff
+        isAligned = aligned
+    }
 }
