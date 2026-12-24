@@ -45,6 +45,7 @@ dependencies:
   shared_preferences: ^2.5.6
   flutter_localizations:
     sdk: flutter
+  audioplayers: ^6.8.1
 
 dev_dependencies:
   flutter_test:
@@ -64,6 +65,11 @@ dev_dependencies:
 # The following section is specific to Flutter packages.
 flutter:
   assets:
+    - assets/audio/adhan_madinah.mp3
+    - assets/audio/adhan_makkah.mp3
+    - assets/audio/adhan_aqsa.mp3
+    - assets/icon/falah_simple.png
+    - assets/icon/falah_icon_1024.png
     - assets/audio/
 
   # The following line ensures that the Material Icons font is

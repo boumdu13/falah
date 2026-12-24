@@ -1,6 +1,8 @@
+import 'package:audioplayers/audioplayers.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:adhan/adhan.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -19,192 +21,177 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   tz.initializeTimeZones();
   await NotificationService.init();
+  await AudioPlayer.global.setAudioContext(AudioContext(
+    iOS: AudioContextIOS(
+      category: AVAudioSessionCategory.playback,
+      options: {AVAudioSessionOptions.mixWithOthers},
+    ),
+  ));
   final prefs = await SharedPreferences.getInstance();
-  final savedLang = prefs.getString('app_lang') ?? 'ar';
-  runApp(FalahApp(initialLang: savedLang));
+  runApp(FalahApp(
+    initialLang: prefs.getString('app_lang') ?? 'fr',
+    initialScale: prefs.getDouble('text_scale') ?? 1.0,
+  ));
 }
 
 class NotificationService {
-  static final FlutterLocalNotificationsPlugin _notifications =
+  static final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
 
   static Future<void> init() async {
-    const iosSettings = DarwinInitializationSettings(
+    const ios = DarwinInitializationSettings(
       requestAlertPermission: true,
       requestBadgePermission: true,
       requestSoundPermission: true,
+      defaultPresentAlert: true,
+      defaultPresentSound: true,
+      defaultPresentBanner: true,
     );
-    const androidSettings =
-        AndroidInitializationSettings('@mipmap/ic_launcher');
-    await _notifications.initialize(
+    await _plugin.initialize(
       settings: const InitializationSettings(
-        iOS: iosSettings,
-        android: androidSettings,
+        iOS: ios,
+        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
       ),
     );
+    await _plugin
+        .resolvePlatformSpecificImplementation<
+            IOSFlutterLocalNotificationsPlugin>()
+        ?.requestPermissions(alert: true, badge: true, sound: true);
   }
 
-  static Future<void> schedulePrayerNotification({
+  static Future<void> schedule({
     required int id,
     required String title,
     required String body,
-    required DateTime scheduledTime,
+    required DateTime when,
     required PrayerAlertMode mode,
     required String muezzinId,
   }) async {
-    if (mode == PrayerAlertMode.mute || scheduledTime.isBefore(DateTime.now())) {
-      return;
-    }
-    await _notifications.zonedSchedule(
+    if (mode == PrayerAlertMode.mute || when.isBefore(DateTime.now())) return;
+    final soundFile =
+        mode == PrayerAlertMode.adhan ? 'falah_$muezzinId.caf' : null;
+    await _plugin.zonedSchedule(
       id: id,
       title: title,
       body: body,
-      scheduledDate: tz.TZDateTime.from(scheduledTime, tz.local),
+      scheduledDate: tz.TZDateTime.from(when, tz.local),
       notificationDetails: NotificationDetails(
         iOS: DarwinNotificationDetails(
           presentAlert: true,
+          presentBanner: true,
           presentSound: true,
-          sound: mode == PrayerAlertMode.adhan ? 'adhan_$muezzinId.caf' : null,
+          interruptionLevel: InterruptionLevel.timeSensitive,
+          sound: soundFile,
         ),
-        android: const AndroidNotificationDetails(
-          'falah_adhan_channel',
-          'Adhan Notifications',
+        android: AndroidNotificationDetails(
+          'falah_$muezzinId',
+          'Falah Adhan',
           importance: Importance.max,
           priority: Priority.high,
+          playSound: true,
         ),
       ),
       androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
     );
   }
 
-  static Future<void> cancelAll() async => _notifications.cancelAll();
+  static Future<void> cancelAll() => _plugin.cancelAll();
 }
 
 class AppStrings {
   static const Map<String, Map<String, String>> values = {
     'ar': {
       'appName': 'فلاح',
-      'nextPrayer': 'الصلاة القادمة',
-      'in': 'بعد',
+      'calcMethod': 'وزارة الشؤون الدينية والأوقاف، الجزائر',
       'toKaaba': 'كم إلى الكعبة',
+      'aboveSea': 'م فوق سطح البحر',
+      'turnLeft': 'استدر قليلاً إلى اليسار',
+      'turnRight': 'استدر قليلاً إلى اليمين',
+      'facingQibla': 'مواجه للقبلة',
       'fajr': 'الفجر',
       'sunrise': 'الشروق',
       'dhuhr': 'الظهر',
       'asr': 'العصر',
       'maghrib': 'المغرب',
       'isha': 'العشاء',
-      'extraTimes': 'مواقيت إضافية',
-      'duha': 'الضحى',
-      'midnight': 'منتصف الليل',
-      'lastThird': 'الثلث الأخير من الليل',
-      'quote': '« أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ »',
-      'locating': 'جاري تحديد الموقع...',
-      'defaultCity': 'تلمسان، الجزائر',
-      'modeAdhan': 'أذان',
-      'modeBeep': 'تنبيه',
-      'modeMute': 'صامت',
+      'defaultCity': 'تلمسان',
+      'settings': 'الإعدادات',
+      'modeAdhan': 'الأذان',
       'makkah': 'مكة المكرمة',
       'madinah': 'المدينة المنورة',
       'aqsa': 'المسجد الأقصى',
-      'playAdhan': 'سماع الأذان',
-      'stopAdhan': 'إيقاف الصوت',
-      'testAlarm': 'اختبار (5ث)',
-      'testScheduled': 'اقفل الهاتف الآن، سيؤذن بعد 5 ثوانٍ',
       'iqama': 'الإقامة',
-      'moonNew': 'محاق (هلال جديد)',
-      'moonWaxingCrescent': 'هلال متزايد',
-      'moonFirstQuarter': 'تربيع أول',
-      'moonWaxingGibbous': 'أحدب متزايد',
-      'moonFull': 'بدر مكتمل',
-      'moonWaningGibbous': 'أحدب متناقص',
-      'moonLastQuarter': 'تربيع أخير',
-      'moonWaningCrescent': 'هلال متناقص',
+      'testLock': 'اختبار الأذان (5 ثوانٍ)',
+      'testLockHint': 'اقفل شاشة الآيفون الآن: سيؤذن بعد 5 ثوانٍ',
+      'now': 'الوقت الحالي',
+      'nextIn': 'المتبقي للصلاة القادمة',
     },
     'fr': {
       'appName': 'Falah',
-      'nextPrayer': 'PROCHAINE PRIÈRE',
-      'in': 'dans',
+      'calcMethod': 'Ministère des Affaires religieuses et des Wakfs, Algérie',
       'toKaaba': 'km vers la Kaaba',
+      'aboveSea': 'm au-dessus de la mer',
+      'turnLeft': 'Tournez légèrement à gauche',
+      'turnRight': 'Tournez légèrement à droite',
+      'facingQibla': 'Face à la Qibla',
       'fajr': 'Fajr',
       'sunrise': 'Lever du soleil',
       'dhuhr': 'Dhuhr',
       'asr': 'Asr',
       'maghrib': 'Maghrib',
       'isha': 'Isha',
-      'extraTimes': 'Horaires supplémentaires',
-      'duha': 'Duha',
-      'midnight': 'Minuit',
-      'lastThird': 'Dernier tiers de la nuit',
-      'quote': 'La sérénité commence par la louange d’Allah',
-      'locating': 'Localisation GPS...',
-      'defaultCity': 'Tlemcen, Algérie',
-      'modeAdhan': 'Adhan',
-      'modeBeep': 'Bip',
-      'modeMute': 'Muet',
+      'defaultCity': 'Tlemcen',
+      'settings': 'Réglages',
+      'modeAdhan': 'Muezzin & Adhan',
       'makkah': 'La Mecque',
       'madinah': 'Médine',
       'aqsa': 'Al-Aqsa',
-      'playAdhan': 'Écouter l’Adhan',
-      'stopAdhan': 'Arrêter le son',
-      'testAlarm': 'Test (5s)',
-      'testScheduled': 'Verrouillez l’iPhone : Adhan dans 5 sec',
       'iqama': 'Iqama',
-      'moonNew': 'Nouvelle lune',
-      'moonWaxingCrescent': 'Premier croissant',
-      'moonFirstQuarter': 'Premier quartier',
-      'moonWaxingGibbous': 'Gibbeuse croissante',
-      'moonFull': 'Pleine lune',
-      'moonWaningGibbous': 'Gibbeuse décroissante',
-      'moonLastQuarter': 'Dernier quartier',
-      'moonWaningCrescent': 'Dernier croissant',
+      'testLock': 'Tester Adhan (5s)',
+      'testLockHint': 'Verrouillez l’iPhone maintenant : Adhan dans 5s',
+      'now': 'Heure actuelle',
+      'nextIn': 'Prochaine prière dans',
     },
     'en': {
       'appName': 'Falah',
-      'nextPrayer': 'NEXT PRAYER',
-      'in': 'in',
+      'calcMethod': 'Ministry of Religious Affairs and Wakfs, Algeria',
       'toKaaba': 'km to Kaaba',
+      'aboveSea': 'm above sea level',
+      'turnLeft': 'Turn slightly left',
+      'turnRight': 'Turn slightly right',
+      'facingQibla': 'Facing Qibla',
       'fajr': 'Fajr',
       'sunrise': 'Sunrise',
       'dhuhr': 'Dhuhr',
       'asr': 'Asr',
       'maghrib': 'Maghrib',
       'isha': 'Isha',
-      'extraTimes': 'Additional times',
-      'duha': 'Duha',
-      'midnight': 'Midnight',
-      'lastThird': 'Last third of night',
-      'quote': 'Verily, in the remembrance of Allah do hearts find rest',
-      'locating': 'Locating GPS...',
-      'defaultCity': 'Tlemcen, Algeria',
-      'modeAdhan': 'Adhan',
-      'modeBeep': 'Beep',
-      'modeMute': 'Mute',
+      'defaultCity': 'Tlemcen',
+      'settings': 'Settings',
+      'modeAdhan': 'Muezzin & Adhan',
       'makkah': 'Makkah',
       'madinah': 'Madinah',
       'aqsa': 'Al-Aqsa',
-      'playAdhan': 'Play Adhan',
-      'stopAdhan': 'Stop Audio',
-      'testAlarm': 'Test (5s)',
-      'testScheduled': 'Lock iPhone now: Adhan in 5s',
       'iqama': 'Iqama',
-      'moonNew': 'New Moon',
-      'moonWaxingCrescent': 'Waxing Crescent',
-      'moonFirstQuarter': 'First Quarter',
-      'moonWaxingGibbous': 'Waxing Gibbous',
-      'moonFull': 'Full Moon',
-      'moonWaningGibbous': 'Waning Gibbous',
-      'moonLastQuarter': 'Last Quarter',
-      'moonWaningCrescent': 'Waning Crescent',
+      'testLock': 'Test Adhan (5s)',
+      'testLockHint': 'Lock your iPhone now: Adhan in 5s',
+      'now': 'Current time',
+      'nextIn': 'Next prayer in',
     },
   };
 
   static String t(String lang, String key) =>
-      values[lang]?[key] ?? values['ar']![key]!;
+      values[lang]?[key] ?? values['fr']![key]!;
 }
 
 class FalahApp extends StatefulWidget {
   final String initialLang;
-  const FalahApp({super.key, required this.initialLang});
+  final double initialScale;
+  const FalahApp({
+    super.key,
+    required this.initialLang,
+    required this.initialScale,
+  });
 
   @override
   State<FalahApp> createState() => _FalahAppState();
@@ -212,25 +199,33 @@ class FalahApp extends StatefulWidget {
 
 class _FalahAppState extends State<FalahApp> {
   late String _lang;
+  late double _scale;
 
   @override
   void initState() {
     super.initState();
     _lang = widget.initialLang;
+    _scale = widget.initialScale;
   }
 
-  Future<void> _changeLanguage(String newLang) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('app_lang', newLang);
-    setState(() => _lang = newLang);
+  Future<void> _setLang(String v) async {
+    final p = await SharedPreferences.getInstance();
+    await p.setString('app_lang', v);
+    setState(() => _lang = v);
+  }
+
+  Future<void> _addScale(double delta) async {
+    final next = (_scale + delta).clamp(0.85, 1.30);
+    final p = await SharedPreferences.getInstance();
+    await p.setDouble('text_scale', next);
+    setState(() => _scale = next);
   }
 
   @override
   Widget build(BuildContext context) {
-    final isArabic = _lang == 'ar';
+    final isAr = _lang == 'ar';
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Falah',
       locale: Locale(_lang),
       supportedLocales: const [Locale('ar'), Locale('fr'), Locale('en')],
       localizationsDelegates: const [
@@ -238,20 +233,84 @@ class _FalahAppState extends State<FalahApp> {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
+      builder: (context, child) {
+        return Directionality(
+          textDirection: isAr ? TextDirection.rtl : TextDirection.ltr,
+          child: MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(_scale)),
+            child: child!,
+          ),
+        );
+      },
       theme: ThemeData(
         useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFFFAF9F6),
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFFD4AF37),
-          primary: const Color(0xFFD4AF37),
-        ),
-        fontFamily: isArabic
+        scaffoldBackgroundColor: const Color(0xFFF3F2EE),
+        fontFamily: isAr
             ? GoogleFonts.reemKufi().fontFamily
             : GoogleFonts.plusJakartaSans().fontFamily,
       ),
-      home: FalahHomeScreen(
-        lang: _lang,
-        onLanguageChanged: _changeLanguage,
+      home: FalahSplashScreen(
+        nextScreen: FalahHomeScreen(
+          lang: _lang,
+          onLangChanged: _setLang,
+          onScaleDelta: _addScale,
+        ),
+      ),
+    );
+  }
+}
+
+class FalahSplashScreen extends StatefulWidget {
+  final Widget nextScreen;
+  const FalahSplashScreen({super.key, required this.nextScreen});
+
+  @override
+  State<FalahSplashScreen> createState() => _FalahSplashScreenState();
+}
+
+class _FalahSplashScreenState extends State<FalahSplashScreen> {
+  @override
+  void initState() {
+    super.initState();
+    Timer(const Duration(seconds: 4), () {
+      if (!mounted) return;
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(builder: (_) => widget.nextScreen),
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: Column(
+          children: [
+            const Spacer(),
+            Center(
+              child: Image.asset(
+                'assets/icon/falah_simple.png',
+                width: 220,
+                fit: BoxFit.contain,
+              ),
+            ),
+            const Spacer(),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 24),
+              child: Text(
+                '© Copyright : Hadj Boumediene Meziane',
+                textAlign: TextAlign.center,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w600,
+                  color: const Color(0xFF6E6556),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -259,1023 +318,1010 @@ class _FalahAppState extends State<FalahApp> {
 
 class FalahHomeScreen extends StatefulWidget {
   final String lang;
-  final ValueChanged<String> onLanguageChanged;
+  final ValueChanged<String> onLangChanged;
+  final ValueChanged<double> onScaleDelta;
 
   const FalahHomeScreen({
     super.key,
     required this.lang,
-    required this.onLanguageChanged,
+    required this.onLangChanged,
+    required this.onScaleDelta,
   });
 
   @override
   State<FalahHomeScreen> createState() => _FalahHomeScreenState();
 }
 
-class _FalahHomeScreenState extends State<FalahHomeScreen> {
+class _FalahHomeScreenState extends State<FalahHomeScreen>
+    with WidgetsBindingObserver {
   static const _geoChannel = MethodChannel('com.falah/geocoder');
-  static const _audioChannel = MethodChannel('com.falah/audio');
-  Coordinates _coords = Coordinates(34.8828, -1.3167);
-  String _cityName = '';
-  String _selectedMuezzin = 'aqsa';
-  PrayerTimes? _prayerTimes;
-  SunnahTimes? _sunnahTimes;
-  Timer? _countdownTimer;
-  Duration _remaining = Duration.zero;
-  bool _showExtra = false;
-  bool _isPreviewPlaying = false;
+  static const _nativeAudio = MethodChannel('com.falah/audio');
 
-  final Map<Prayer, PrayerAlertMode> _alertModes = {
-    Prayer.fajr: PrayerAlertMode.adhan,
-    Prayer.sunrise: PrayerAlertMode.mute,
-    Prayer.dhuhr: PrayerAlertMode.adhan,
-    Prayer.asr: PrayerAlertMode.adhan,
-    Prayer.maghrib: PrayerAlertMode.adhan,
-    Prayer.isha: PrayerAlertMode.adhan,
-  };
 
-  double scaleSize(BuildContext context, double size) {
-    final shortest = MediaQuery.of(context).size.shortestSide;
-    final factor = shortest >= 600 ? 1.50 : 1.22;
-    return size * factor;
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    _cityName = AppStrings.t(widget.lang, 'locating');
-    _loadSavedMuezzin();
-    _calculatePrayers();
-    _initLocation();
-    _audioChannel.setMethodCallHandler((call) async {
+Coordinates _coords = Coordinates(34.8828, -1.3167);
+double _altitude = 773.0;
+String _city = '';
+String _muezzin = 'aqsa';
+bool _iqamaEnabled = true;
+bool _isPlaying = false;
+bool _wasAligned = false;
+bool _isLocating = false;
+PrayerTimes? _prayers;
+Timer? _timer;
+StreamSubscription? _posSub;
+final Map<Prayer, PrayerAlertMode> _modes = {
+Prayer.fajr: PrayerAlertMode.adhan,
+Prayer.sunrise: PrayerAlertMode.mute,
+Prayer.dhuhr: PrayerAlertMode.adhan,
+Prayer.asr: PrayerAlertMode.adhan,
+Prayer.maghrib: PrayerAlertMode.adhan,
+Prayer.isha: PrayerAlertMode.adhan,
+};
+final Map<Prayer, int> _iqamaMins = {
+Prayer.fajr: 20,
+Prayer.dhuhr: 15,
+Prayer.asr: 15,
+Prayer.maghrib: 10,
+Prayer.isha: 15,
+};
+@override
+void initState() {
+super.initState();
+WidgetsBinding.instance.addObserver(this);
+_city = AppStrings.t(widget.lang, 'defaultCity');
+_loadPrefs();
+_recalc();
+_initLocation();
+_nativeAudio.setMethodCallHandler((call) async {
       if (call.method == 'onAdhanFinished' && mounted) {
-        setState(() => _isPreviewPlaying = false);
+        setState(() => _isPlaying = false);
       }
     });
-    _startTimer();
-  }
-
-  Future<void> _loadSavedMuezzin() async {
-
-final prefs = await SharedPreferences.getInstance();
-final saved = prefs.getString('selected_muezzin') ?? 'aqsa';
-if (mounted) {
-setState(() => _selectedMuezzin = saved);
+    _timer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) return;
+      final nxt = _nextTarget();
+      final diff = nxt.value.difference(DateTime.now()).inSeconds;
+      if (diff == 0 && !_isPlaying && (_modes[nxt.key] == PrayerAlertMode.adhan)) {
+        _toggleAudio();
+      }
+      setState(() {});
+    });
 }
+@override
+void didChangeAppLifecycleState(AppLifecycleState state) {
+if (state == AppLifecycleState.resumed) _refreshPos();
 }
 @override
 void didUpdateWidget(covariant FalahHomeScreen oldWidget) {
 super.didUpdateWidget(oldWidget);
 if (oldWidget.lang != widget.lang) {
-_resolveCityName(_coords.latitude, _coords.longitude);
-_scheduleAllNotifications();
+_resolveCity(_coords.latitude, _coords.longitude);
+_scheduleAll();
 }
 }
 @override
 void dispose() {
-_countdownTimer?.cancel();
+WidgetsBinding.instance.removeObserver(this);
+_timer?.cancel();
+_posSub?.cancel();
+    
 super.dispose();
+}
+Future _loadPrefs() async {
+final p = await SharedPreferences.getInstance();
+if (!mounted) return;
+setState(() {
+_muezzin = p.getString('selected_muezzin') ?? 'aqsa';
+_iqamaEnabled = p.getBool('iqama_enabled') ?? true;
+final lat = p.getDouble('last_lat');
+final lon = p.getDouble('last_lon');
+final c = p.getString('last_city');
+if (lat != null && lon != null) _coords = Coordinates(lat, lon);
+if (c != null && c.isNotEmpty) _city = c;
+for (final pr in _iqamaMins.keys.toList()) {
+final v = p.getInt('iqama${pr.name}');
+if (v != null) _iqamaMins[pr] = v;
+}
+_recalc();
+});
 }
 Future _initLocation() async {
 try {
-bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-if (!serviceEnabled) {
-setState(() => _cityName = AppStrings.t(widget.lang, 'defaultCity'));
+if (!await Geolocator.isLocationServiceEnabled()) return;
+var perm = await Geolocator.checkPermission();
+if (perm == LocationPermission.denied) {
+perm = await Geolocator.requestPermission();
+}
+if (perm == LocationPermission.denied ||
+perm == LocationPermission.deniedForever) {
 return;
 }
-LocationPermission permission = await Geolocator.checkPermission();
-if (permission == LocationPermission.denied) {
-permission = await Geolocator.requestPermission();
+final last = await Geolocator.getLastKnownPosition();
+if (last != null) await _applyPos(last);
+await _refreshPos();
+await _posSub?.cancel();
+    
+_posSub = Geolocator.getPositionStream(
+locationSettings: const LocationSettings(
+accuracy: LocationAccuracy.best,
+distanceFilter: 100,
+),
+).listen(_applyPos);
+} catch (e) {}
 }
-if (permission == LocationPermission.denied ||
-permission == LocationPermission.deniedForever) {
-setState(() => _cityName = AppStrings.t(widget.lang, 'defaultCity'));
-return;
-}
+Future _refreshPos() async {
+if (_isLocating) return;
+if (mounted) setState(() => _isLocating = true);
+try {
 final pos = await Geolocator.getCurrentPosition(
-locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
+locationSettings: const LocationSettings(
+accuracy: LocationAccuracy.high,
+timeLimit: Duration(seconds: 6),
+),
 );
+await _applyPos(pos);
+} catch (e) {
+} finally {
+if (mounted) setState(() => _isLocating = false);
+}
+}
+Future _applyPos(Position pos) async {
+final p = await SharedPreferences.getInstance();
+await p.setDouble('last_lat', pos.latitude);
+await p.setDouble('last_lon', pos.longitude);
+if (!mounted) return;
 setState(() {
 _coords = Coordinates(pos.latitude, pos.longitude);
-_calculatePrayers();
+if (pos.altitude != 0) _altitude = pos.altitude;
+_recalc();
 });
-await _resolveCityName(pos.latitude, pos.longitude);
-} catch (e) {
-setState(() => _cityName = AppStrings.t(widget.lang, 'defaultCity'));
+await _resolveCity(pos.latitude, pos.longitude);
 }
-}
-Future _resolveCityName(double lat, double lon) async {
+Future _resolveCity(double lat, double lon) async {
 try {
-final resolved = await _geoChannel.invokeMethod('reverseGeocode', {
+final res = await _geoChannel.invokeMethod('reverseGeocode', {
 'lat': lat,
 'lon': lon,
 'lang': widget.lang,
 });
-setState(() {
-_cityName = (resolved != null && resolved.isNotEmpty)
-? resolved
+if (!mounted) return;
+final clean = (res != null && res.isNotEmpty)
+? res.split(',').first.trim()
 : AppStrings.t(widget.lang, 'defaultCity');
-});
-} catch (e) {
-setState(() => _cityName = AppStrings.t(widget.lang, 'defaultCity'));
+setState(() => _city = clean);
+final p = await SharedPreferences.getInstance();
+await p.setString('last_city', clean);
+} catch (e) {}
 }
-}
-void _calculatePrayers() {
+void _recalc() {
 final params = CalculationMethod.muslim_world_league.getParameters();
 params.madhab = Madhab.shafi;
-final date = DateComponents.from(DateTime.now());
-setState(() {
-_prayerTimes = PrayerTimes(_coords, date, params);
-_sunnahTimes = SunnahTimes(_prayerTimes!);
-});
-_scheduleAllNotifications();
+_prayers = PrayerTimes(_coords, DateComponents.from(DateTime.now()), params);
+_scheduleAll();
 }
-int _iqamaOffsetMinutes(Prayer prayer) {
-return switch (prayer) {
-Prayer.fajr => 20,
-Prayer.dhuhr => 15,
-Prayer.asr => 15,
-Prayer.maghrib => 10,
-Prayer.isha => 15,
-_ => 0,
-};
-}
-Future _scheduleAllNotifications() async {
+Future _scheduleAll() async {
 await NotificationService.cancelAll();
 final params = CalculationMethod.muslim_world_league.getParameters();
 params.madhab = Madhab.shafi;
 final now = DateTime.now();
-for (int dayOffset = 0; dayOffset < 5; dayOffset++) {
-final targetDate = DateComponents.from(now.add(Duration(days: dayOffset)));
-final pt = PrayerTimes(_coords, targetDate, params);
-final map = {
-1: MapEntry(Prayer.fajr, pt.fajr),
-2: MapEntry(Prayer.sunrise, pt.sunrise),
-3: MapEntry(Prayer.dhuhr, pt.dhuhr),
-4: MapEntry(Prayer.asr, pt.asr),
-5: MapEntry(Prayer.maghrib, pt.maghrib),
-6: MapEntry(Prayer.isha, pt.isha),
-};
-for (final entry in map.entries) {
-final prayer = entry.value.key;
-final time = entry.value.value;
-final mode = _alertModes[prayer] ?? PrayerAlertMode.mute;
-final name = AppStrings.t(widget.lang, prayer.name);
-if (mode != PrayerAlertMode.mute && time.isAfter(now)) {
-await NotificationService.schedulePrayerNotification(
-id: dayOffset * 20 + entry.key,
-title: '${AppStrings.t(widget.lang, 'appName')} • $name',
-body: name,
-scheduledTime: time,
+for (int d = 0; d < 5; d++) {
+final pt = PrayerTimes(
+_coords, DateComponents.from(now.add(Duration(days: d))), params);
+final list = [
+MapEntry(1, MapEntry(Prayer.fajr, pt.fajr)),
+MapEntry(2, MapEntry(Prayer.sunrise, pt.sunrise)),
+MapEntry(3, MapEntry(Prayer.dhuhr, pt.dhuhr)),
+MapEntry(4, MapEntry(Prayer.asr, pt.asr)),
+MapEntry(5, MapEntry(Prayer.maghrib, pt.maghrib)),
+MapEntry(6, MapEntry(Prayer.isha, pt.isha)),
+];
+for (final item in list) {
+final pr = item.value.key;
+final dt = item.value.value;
+final mode = _modes[pr] ?? PrayerAlertMode.mute;
+final label = AppStrings.t(widget.lang, pr.name);
+if (mode != PrayerAlertMode.mute && dt.isAfter(now)) {
+await NotificationService.schedule(
+id: d * 20 + item.key,
+title: '${AppStrings.t(widget.lang, 'appName')} • $label',
+body: label,
+when: dt,
 mode: mode,
-muezzinId: _selectedMuezzin,
+muezzinId: _muezzin,
 );
 }
-final iqamaMins = _iqamaOffsetMinutes(prayer);
-if (iqamaMins > 0 && mode != PrayerAlertMode.mute) {
-final iqamaTime = time.add(Duration(minutes: iqamaMins));
-if (iqamaTime.isAfter(now)) {
-await NotificationService.schedulePrayerNotification(
-id: dayOffset * 20 + entry.key + 10,
-title: '${AppStrings.t(widget.lang, 'iqama')} • $name',
-body:
-'${AppStrings.t(widget.lang, 'iqama')} $name (${_format24h(iqamaTime)})',
-scheduledTime: iqamaTime,
+final iq = _iqamaMins[pr] ?? 0;
+if (_iqamaEnabled && iq > 0 && mode != PrayerAlertMode.mute) {
+final iqTime = dt.add(Duration(minutes: iq));
+if (iqTime.isAfter(now)) {
+await NotificationService.schedule(
+id: d * 20 + item.key + 10,
+title: '${AppStrings.t(widget.lang, 'iqama')} • $label',
+body: '${AppStrings.t(widget.lang, 'iqama')} $label (${_fmt(iqTime)})',
+when: iqTime,
 mode: PrayerAlertMode.beep,
-muezzinId: _selectedMuezzin,
+muezzinId: _muezzin,
 );
 }
 }
 }
 }
 }
-void _cycleAlertMode(Prayer prayer) {
-final current = _alertModes[prayer] ?? PrayerAlertMode.adhan;
-final next = switch (current) {
-PrayerAlertMode.adhan => PrayerAlertMode.beep,
-PrayerAlertMode.beep => PrayerAlertMode.mute,
-PrayerAlertMode.mute => PrayerAlertMode.adhan,
-};
-if (next == PrayerAlertMode.beep) {
-SystemSound.play(SystemSoundType.click);
+Future _test5s() async {
 HapticFeedback.mediumImpact();
-} else if (next == PrayerAlertMode.adhan) {
-HapticFeedback.lightImpact();
+await NotificationService.schedule(
+id: 999,
+title: '${AppStrings.t(widget.lang, 'appName')} • ${AppStrings.t(widget.lang, _muezzin)}',
+body: AppStrings.t(widget.lang, 'dhuhr'),
+when: DateTime.now().add(const Duration(seconds: 5)),
+mode: PrayerAlertMode.adhan,
+muezzinId: _muezzin,
+);
+if (!mounted) return;
+ScaffoldMessenger.of(context).showSnackBar(
+SnackBar(content: Text(AppStrings.t(widget.lang, 'testLockHint'))),
+);
 }
-setState(() => _alertModes[prayer] = next);
-_scheduleAllNotifications();
-}
-String _assetForMuezzin(String id) {
-return switch (id) {
-'makkah' => 'assets/audio/adhan_makkah.mp3',
-'madinah' => 'assets/audio/adhan_madinah.mp3',
-'aqsa' => 'assets/audio/adhan_aqsa.mp3',
-_ => 'assets/audio/adhan_aqsa.mp3',
-};
-}
-Future _togglePreviewAdhan() async {
+Future _toggleAudio() async {
 HapticFeedback.mediumImpact();
-if (_isPreviewPlaying) {
-await _audioChannel.invokeMethod('stopAdhan');
-if (mounted) setState(() => _isPreviewPlaying = false);
+if (_isPlaying) {
+if (mounted) setState(() => _isPlaying = false);
 } else {
-try {
-final ok = await _audioChannel.invokeMethod('playAdhan', {
-'asset': _assetForMuezzin(_selectedMuezzin),
-});
-if (mounted) setState(() => _isPreviewPlaying = (ok == true));
-} catch (e) {
-if (mounted) {
-setState(() => _isPreviewPlaying = false);
-ScaffoldMessenger.of(context).showSnackBar(
-SnackBar(content: Text('Erreur audio: $e')),
-);
+      if (mounted) setState(() => _isPlaying = true);
 }
 }
-}
-}
-Future _selectMuezzin(String id) async {
-HapticFeedback.selectionClick();
-setState(() => _selectedMuezzin = id);
-final prefs = await SharedPreferences.getInstance();
-await prefs.setString('selected_muezzin', id);
-await _scheduleAllNotifications();
-try {
-final ok = await _audioChannel.invokeMethod('playAdhan', {
-'asset': _assetForMuezzin(id),
-});
-if (mounted) setState(() => _isPreviewPlaying = (ok == true));
-} catch (e) {
-if (mounted) {
-setState(() => _isPreviewPlaying = false);
-ScaffoldMessenger.of(context).showSnackBar(
-SnackBar(content: Text('Erreur audio: $e')),
-);
-}
-}
-}
-void _startTimer() {
-_countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-if (_prayerTimes == null) return;
+MapEntry<Prayer, DateTime> _nextTarget() {
 final now = DateTime.now();
-var next = _prayerTimes!.nextPrayer();
-DateTime? nextTime = _prayerTimes!.timeForPrayer(next);
-if (next == Prayer.none || nextTime == null) {
-final tomorrow = DateComponents.from(now.add(const Duration(days: 1)));
+if (_prayers == null) return MapEntry(Prayer.fajr, now);
+final items = [
+MapEntry(Prayer.fajr, _prayers!.fajr),
+MapEntry(Prayer.sunrise, _prayers!.sunrise),
+MapEntry(Prayer.dhuhr, _prayers!.dhuhr),
+MapEntry(Prayer.asr, _prayers!.asr),
+MapEntry(Prayer.maghrib, _prayers!.maghrib),
+MapEntry(Prayer.isha, _prayers!.isha),
+];
+for (final it in items) {
+if (it.value.isAfter(now)) return it;
+}
 final params = CalculationMethod.muslim_world_league.getParameters();
-nextTime = PrayerTimes(_coords, tomorrow, params).fajr;
+params.madhab = Madhab.shafi;
+final tom = PrayerTimes(
+_coords, DateComponents.from(now.add(const Duration(days: 1))), params);
+return MapEntry(Prayer.fajr, tom.fajr);
 }
-setState(() {
-_remaining = nextTime!.difference(now);
-});
-});
+String _fmt(DateTime dt) =>
+'${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
+String _fmtHMS(Duration d) {
+final s = d.isNegative ? 0 : d.inSeconds;
+final h = (s ~/ 3600).toString().padLeft(2, '0');
+final m = ((s % 3600) ~/ 60).toString().padLeft(2, '0');
+final sec = (s % 60).toString().padLeft(2, '0');
+return '-$h:$m:$sec';
 }
-double _distanceToKaabaKm() {
-const kaabaLat = 21.4225 * math.pi / 180;
-const kaabaLon = 39.8262 * math.pi / 180;
-final lat1 = _coords.latitude * math.pi / 180;
-final lon1 = _coords.longitude * math.pi / 180;
-final dLat = kaabaLat - lat1;
-final dLon = kaabaLon - lon1;
+double _kaabaKm() {
+const kLat = 21.4225 * math.pi / 180;
+const kLon = 39.8262 * math.pi / 180;
+final l1 = _coords.latitude * math.pi / 180;
+final dLat = kLat - l1;
+final dLon = kLon - (_coords.longitude * math.pi / 180);
 final a = math.sin(dLat / 2) * math.sin(dLat / 2) +
-math.cos(lat1) *
-math.cos(kaabaLat) *
-math.sin(dLon / 2) *
-math.sin(dLon / 2);
+math.cos(l1) * math.cos(kLat) * math.sin(dLon / 2) * math.sin(dLon / 2);
 return 6371 * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a));
 }
-String _format24h(DateTime dt) {
-final h = dt.hour.toString().padLeft(2, '0');
-final m = dt.minute.toString().padLeft(2, '0');
-return '$h:$m';
-}
-String _formatCountdown(Duration d) {
-if (d.isNegative) return '00:00:00';
-final h = d.inHours.toString().padLeft(2, '0');
-final m = (d.inMinutes % 60).toString().padLeft(2, '0');
-final s = (d.inSeconds % 60).toString().padLeft(2, '0');
-return '$h:$m:$s';
-}
-String _moonPhaseName(String lang, int hijriDay) {
-if (hijriDay == 1 || hijriDay >= 30) return AppStrings.t(lang, 'moonNew');
-if (hijriDay <= 6) return AppStrings.t(lang, 'moonWaxingCrescent');
-if (hijriDay <= 8) return AppStrings.t(lang, 'moonFirstQuarter');
-if (hijriDay <= 13) return AppStrings.t(lang, 'moonWaxingGibbous');
-if (hijriDay <= 16) return AppStrings.t(lang, 'moonFull');
-if (hijriDay <= 21) return AppStrings.t(lang, 'moonWaningGibbous');
-if (hijriDay <= 23) return AppStrings.t(lang, 'moonLastQuarter');
-return AppStrings.t(lang, 'moonWaningCrescent');
+void _openSettingsWheelSheet() {
+final lang = widget.lang;
+final muezzins = ['aqsa', 'makkah', 'madinah'];
+final iqamaChoices = [5, 10, 15, 20, 25, 30, 35, 40, 45];
+final iqPrayers = [
+Prayer.fajr,
+Prayer.dhuhr,
+Prayer.asr,
+Prayer.maghrib,
+Prayer.isha
+];
+Prayer selectedIqPrayer = Prayer.fajr;
+showModalBottomSheet(
+context: context,
+isScrollControlled: true,
+backgroundColor: const Color(0xFFF3F2EE),
+shape: const RoundedRectangleBorder(
+borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+),
+builder: (ctx) => StatefulBuilder(
+builder: (ctx, setModal) => SafeArea(
+child: SingleChildScrollView(
+padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+child: Column(
+crossAxisAlignment: CrossAxisAlignment.start,
+children: [
+Row(
+mainAxisAlignment: MainAxisAlignment.spaceBetween,
+children: [
+Text(AppStrings.t(lang, 'settings'),
+style: const TextStyle(
+fontSize: 22, fontWeight: FontWeight.w700)),
+IconButton(
+onPressed: () => Navigator.pop(ctx),
+icon: const Icon(Icons.close),
+),
+],
+),
+const SizedBox(height: 10),
+Text(AppStrings.t(lang, 'modeAdhan'),
+style: const TextStyle(
+fontSize: 16, fontWeight: FontWeight.w700)),
+const SizedBox(height: 8),
+Container(
+height: 120,
+decoration: BoxDecoration(
+color: Colors.white,
+borderRadius: BorderRadius.circular(18),
+),
+child: CupertinoPicker(
+itemExtent: 38,
+scrollController: FixedExtentScrollController(
+initialItem: muezzins.indexOf(_muezzin).clamp(0, 2),
+),
+onSelectedItemChanged: (idx) async {
+HapticFeedback.selectionClick();
+setState(() => _muezzin = muezzins[idx]);
+setModal(() {});
+final p = await SharedPreferences.getInstance();
+await p.setString('selected_muezzin', _muezzin);
+await _scheduleAll();
+},
+children: muezzins
+.map((id) => Center(
+child: Text(AppStrings.t(lang, id),
+style: const TextStyle(
+fontSize: 18,
+fontWeight: FontWeight.w600)),
+))
+.toList(),
+),
+),
+const SizedBox(height: 10),
+Row(
+children: [
+Expanded(
+child: ElevatedButton.icon(
+style: ElevatedButton.styleFrom(
+backgroundColor: const Color(0xFFC99B3B),
+foregroundColor: Colors.white,
+),
+onPressed: () async {
+await _toggleAudio();
+setModal(() {});
+},
+icon: Icon(_isPlaying
+? Icons.stop_rounded
+: Icons.play_arrow_rounded),
+label: Text(_isPlaying ? 'Stop' : 'Adhan'),
+),
+),
+const SizedBox(width: 10),
+Expanded(
+child: OutlinedButton.icon(
+onPressed: () {
+Navigator.pop(ctx);
+_test5s();
+},
+icon: const Icon(Icons.lock_clock_rounded, size: 18),
+label: Text(AppStrings.t(lang, 'testLock')),
+),
+),
+],
+),
+const SizedBox(height: 18),
+Row(
+mainAxisAlignment: MainAxisAlignment.spaceBetween,
+children: [
+Text(AppStrings.t(lang, 'iqama'),
+style: const TextStyle(
+fontSize: 16, fontWeight: FontWeight.w700)),
+Switch(
+value: _iqamaEnabled,
+activeTrackColor: const Color(0xFFC99B3B),
+onChanged: (v) async {
+setState(() => _iqamaEnabled = v);
+setModal(() {});
+final p = await SharedPreferences.getInstance();
+await p.setBool('iqama_enabled', v);
+await _scheduleAll();
+},
+),
+],
+),
+Container(
+height: 130,
+decoration: BoxDecoration(
+color: Colors.white,
+borderRadius: BorderRadius.circular(18),
+),
+child: Row(
+children: [
+Expanded(
+child: CupertinoPicker(
+itemExtent: 36,
+onSelectedItemChanged: (idx) {
+setModal(() => selectedIqPrayer = iqPrayers[idx]);
+},
+children: iqPrayers
+.map((pr) => Center(
+child: Text(AppStrings.t(lang, pr.name))))
+.toList(),
+),
+),
+Expanded(
+child: CupertinoPicker(
+key: ValueKey(selectedIqPrayer),
+itemExtent: 36,
+scrollController: FixedExtentScrollController(
+initialItem: iqamaChoices
+.indexOf(_iqamaMins[selectedIqPrayer] ?? 15)
+.clamp(0, iqamaChoices.length - 1),
+),
+onSelectedItemChanged: (idx) async {
+final val = iqamaChoices[idx];
+setState(() => _iqamaMins[selectedIqPrayer] = val);
+setModal(() {});
+final p = await SharedPreferences.getInstance();
+await p.setInt(
+'iqama${selectedIqPrayer.name}', val);
+await _scheduleAll();
+},
+children: iqamaChoices
+.map((m) => Center(child: Text('+$m min')))
+.toList(),
+),
+),
+],
+),
+),
+],
+),
+),
+),
+),
+);
 }
 @override
 Widget build(BuildContext context) {
 final lang = widget.lang;
 HijriCalendar.setLocal(lang == 'ar' ? 'ar' : 'en');
 final hijri = HijriCalendar.now();
-final double lunarAge = (hijri.hDay % 30) / 30.0;
-final int illuminationPct =
-((1 - math.cos(lunarAge * 2 * math.pi)) / 2 * 100).round();
-Prayer nextPrayerEnum = _prayerTimes?.nextPrayer() ?? Prayer.fajr;
-if (nextPrayerEnum == Prayer.none) nextPrayerEnum = Prayer.fajr;
-final nextPrayerName = AppStrings.t(lang, nextPrayerEnum.name);
-final nextPrayerTime = _prayerTimes?.timeForPrayer(nextPrayerEnum);
+final now = DateTime.now();
+final target = _nextTarget();
+final distKm = _kaabaKm().round();
+final altM = _altitude.round();
+return StreamBuilder(
+stream: FlutterQiblah.qiblahStream,
+builder: (context, snap) {
+double angle = 0;
+bool aligned = false;
+if (snap.hasData) {
+double norm = snap.data!.qiblah % 360;
+if (norm > 180) norm -= 360;
+if (norm < -180) norm += 360;
+angle = norm;
+aligned = norm.abs() <= 2.5;
+if (aligned && !_wasAligned) { HapticFeedback.heavyImpact(); Future.delayed(const Duration(milliseconds: 140), HapticFeedback.mediumImpact); }
+_wasAligned = aligned;
+}
+final guide = !snap.hasData || aligned
+? AppStrings.t(lang, 'facingQibla')
+: (angle < 0
+? AppStrings.t(lang, 'turnLeft')
+: AppStrings.t(lang, 'turnRight'));
 return Scaffold(
-body: SafeArea(
-top: false,
-child: Column(
-children: [
-Container(
-padding: EdgeInsets.only(
-top: MediaQuery.of(context).padding.top + 8,
-left: 16,
-right: 16,
-bottom: 12,
-),
-decoration: const BoxDecoration(
-gradient: LinearGradient(
-begin: Alignment.topCenter,
-end: Alignment.bottomCenter,
-colors: [
-Color(0xFFE6B84C),
-Color(0xFFF3E2BE),
-Color(0xFFFAF9F6),
-],
-),
-),
-child: Column(
-children: [
-Stack(
-alignment: Alignment.center,
-children: [
-Row(
-mainAxisAlignment: MainAxisAlignment.spaceBetween,
-children: [
-ConstrainedBox(
-constraints: BoxConstraints(
-maxWidth: MediaQuery.of(context).size.width * 0.34,
-),
-child: GestureDetector(
-onTap: _initLocation,
-child: Container(
-padding: const EdgeInsets.symmetric(
-horizontal: 11, vertical: 7),
-decoration: BoxDecoration(
-color: Colors.white.withValues(alpha: 0.85),
-borderRadius: BorderRadius.circular(20),
-border: Border.all(
-color: const Color(0xFFD4AF37)
-.withValues(alpha: 0.45)),
-),
-child: Row(
-mainAxisSize: MainAxisSize.min,
-children: [
-Icon(Icons.location_on,
-size: scaleSize(context, 16),
-color: const Color(0xFFB38728)),
-const SizedBox(width: 4),
-Flexible(
-child: Text(
-_cityName,
-overflow: TextOverflow.ellipsis,
-style: TextStyle(
-fontSize: scaleSize(context, 13.5),
-fontWeight: FontWeight.w700,
-color: const Color(0xFF1E1E1E),
-),
-),
-),
-],
-),
-),
-),
-),
-_buildLanguageMenu(context),
-],
-),
-Text(
-'فلاح',
-style: GoogleFonts.reemKufi(
-fontSize: scaleSize(context, 31),
-fontWeight: FontWeight.bold,
-color: const Color(0xFF8C6614),
-),
-),
-],
-),
-const SizedBox(height: 8),
-_buildQiblaDial(
-context, lang, nextPrayerName, nextPrayerTime),
-const SizedBox(height: 10),
-_buildMuezzinBar(context, lang),
-const SizedBox(height: 6),
-Text(
-AppStrings.t(lang, 'quote'),
-textAlign: TextAlign.center,
-style: TextStyle(
-fontSize: scaleSize(context, 15),
-color: const Color(0xFF6E5A30),
-fontWeight: FontWeight.w700,
-),
-),
-],
-),
-),
-Expanded(
-child: SingleChildScrollView(
-padding: const EdgeInsets.symmetric(horizontal: 16),
+body: SingleChildScrollView(
 child: Column(
 children: [
 Container(
 width: double.infinity,
-padding: const EdgeInsets.symmetric(
-horizontal: 16, vertical: 14),
+padding: EdgeInsets.only(
+top: MediaQuery.of(context).padding.top + 8,
+left: 16,
+right: 16,
+bottom: 10,
+),
 decoration: BoxDecoration(
-color: Colors.white,
-borderRadius: BorderRadius.circular(18),
-border: Border.all(
-color: const Color(0xFFD4AF37)
-.withValues(alpha: 0.3)),
+gradient: LinearGradient(
+begin: Alignment.topCenter,
+end: Alignment.bottomCenter,
+colors: aligned
+? const [
+Color(0xFFC6932E),
+Color(0xFFDFC07C),
+Color(0xFFF3F2EE)
+]
+: const [
+Color(0xFFB3955E),
+Color(0xFFD8C6A3),
+Color(0xFFF3F2EE)
+],
 ),
-child: Row(
-children: [
-SizedBox(
-width: scaleSize(context, 46),
-height: scaleSize(context, 46),
-child: CustomPaint(
-painter: MoonPhasePainter(phase: lunarAge),
 ),
-),
-const SizedBox(width: 14),
-Expanded(
 child: Column(
-crossAxisAlignment: CrossAxisAlignment.start,
 children: [
-Text(
-hijri.toFormat('dd MMMM yyyy'),
-style: TextStyle(
-fontSize: scaleSize(context, 18.5),
-color: const Color(0xFFB38728),
-fontWeight: FontWeight.bold,
+Row(
+mainAxisAlignment: MainAxisAlignment.spaceBetween,
+children: [
+IconButton(
+onPressed: _refreshPos,
+icon: const Icon(Icons.my_location_rounded,
+color: Color(0xFF2B2823)),
+),
+Row(
+children: [
+IconButton(
+onPressed: () => widget.onScaleDelta(-0.08),
+icon: const Icon(Icons.remove, size: 18),
+),
+const Text('A',
+style:
+TextStyle(fontWeight: FontWeight.w700)),
+IconButton(
+onPressed: () => widget.onScaleDelta(0.08),
+icon: const Icon(Icons.add, size: 18),
+),
+],
+),
+Row(
+children: [
+PopupMenuButton(
+onSelected: widget.onLangChanged,
+itemBuilder: (ctx) => const [
+PopupMenuItem(
+value: 'fr', child: Text('Français')),
+PopupMenuItem(
+value: 'ar', child: Text('العربية')),
+PopupMenuItem(
+value: 'en', child: Text('English')),
+],
+child: const Padding(
+padding: EdgeInsets.all(8.0),
+child: Icon(Icons.language_rounded,
+color: Color(0xFF2B2823)),
 ),
 ),
-Text(
-'${DateTime.now().day}/${DateTime.now().month}/${DateTime.now().year} • ${_moonPhaseName(lang, hijri.hDay)} ($illuminationPct%)',
-style: TextStyle(
-fontSize: scaleSize(context, 15),
-fontWeight: FontWeight.w600,
-color: const Color(0xFF4A463F),
+IconButton(
+onPressed: _openSettingsWheelSheet,
+icon: const Icon(Icons.tune_rounded,
+color: Color(0xFF2B2823)),
+),
+],
+),
+],
+),
+Text(_city,
+style: const TextStyle(
+fontSize: 22,
+fontWeight: FontWeight.w700,
+color: Colors.white)),
+Text(AppStrings.t(lang, 'calcMethod'),
+textAlign: TextAlign.center,
+style: const TextStyle(
+fontSize: 12, color: Colors.white)),
+const SizedBox(height: 12),
+SizedBox(
+width: double.infinity,
+height: 265,
+child: CustomPaint(
+painter: QiblaBeamPainter(
+lang: lang,
+angleDeg: angle,
+aligned: aligned,
+distText:
+'$distKm ${AppStrings.t(lang, 'toKaaba')}',
+altText: '$altM ${AppStrings.t(lang, 'aboveSea')}',
+guideText: guide,
+),
 ),
 ),
 ],
 ),
+),
+Padding(
+padding: const EdgeInsets.symmetric(horizontal: 18),
+child: Column(
+children: [
+Text(hijri.toFormat('dd MMMM yyyy'),
+style: const TextStyle(
+fontSize: 15,
+fontWeight: FontWeight.w600,
+color: Color(0xFF5A564E))),
+const SizedBox(height: 10),
+Container(
+padding: const EdgeInsets.symmetric(
+horizontal: 16, vertical: 12),
+decoration: BoxDecoration(
+color: Colors.white,
+borderRadius: BorderRadius.circular(18),
+border: Border.all(
+color: const Color(0xFFC99B3B)
+.withValues(alpha: 0.4)),
+),
+child: Row(
+mainAxisAlignment: MainAxisAlignment.spaceBetween,
+children: [
+Column(
+crossAxisAlignment: CrossAxisAlignment.start,
+children: [
+Text(AppStrings.t(lang, 'now'),
+style: TextStyle(
+fontSize: 12,
+color: Colors.grey.shade600)),
+Text(
+'${_fmt(now)}:${now.second.toString().padLeft(2, '0')}',
+style: const TextStyle(
+fontSize: 20,
+fontWeight: FontWeight.w700),
+),
+],
+),
+Column(
+crossAxisAlignment: CrossAxisAlignment.end,
+children: [
+Text(AppStrings.t(lang, target.key.name),
+style: const TextStyle(
+fontSize: 13,
+fontWeight: FontWeight.w700,
+color: Color(0xFF8C6614))),
+Directionality(textDirection: TextDirection.ltr, child: Text(_fmtHMS(target.value.difference(now)),
+style: const TextStyle(
+fontSize: 20,
+fontWeight: FontWeight.w700,
+color: Color(0xFFC99B3B)))),
+],
 ),
 ],
 ),
 ),
 const SizedBox(height: 12),
-if (_prayerTimes != null) ...[
-_buildPrayerTile(context, Prayer.fajr,
-_prayerTimes!.fajr, nextPrayerEnum),
-_buildPrayerTile(context, Prayer.sunrise,
-_prayerTimes!.sunrise, nextPrayerEnum),
-_buildPrayerTile(context, Prayer.dhuhr,
-_prayerTimes!.dhuhr, nextPrayerEnum),
-_buildPrayerTile(context, Prayer.asr,
-_prayerTimes!.asr, nextPrayerEnum),
-_buildPrayerTile(context, Prayer.maghrib,
-_prayerTimes!.maghrib, nextPrayerEnum),
-_buildPrayerTile(context, Prayer.isha,
-_prayerTimes!.isha, nextPrayerEnum),
-],
-TextButton.icon(
-onPressed: () =>
-setState(() => _showExtra = !_showExtra),
-icon: Icon(
-_showExtra
-? Icons.keyboard_arrow_up
-: Icons.keyboard_arrow_down,
-size: scaleSize(context, 26),
-color: const Color(0xFF8C6614),
-),
-label: Text(
-AppStrings.t(lang, 'extraTimes'),
-style: TextStyle(
-color: const Color(0xFF8C6614),
-fontSize: scaleSize(context, 17),
-fontWeight: FontWeight.w700,
-),
-),
-),
-if (_showExtra && _sunnahTimes != null) ...[
-_buildSimpleTimeRow(
-context,
-AppStrings.t(lang, 'duha'),
-_prayerTimes!.sunrise.add(const Duration(minutes: 20)),
-),
-_buildSimpleTimeRow(
-context,
-AppStrings.t(lang, 'midnight'),
-_sunnahTimes!.middleOfTheNight,
-),
-_buildSimpleTimeRow(
-context,
-AppStrings.t(lang, 'lastThird'),
-_sunnahTimes!.lastThirdOfTheNight,
-),
-],
-const SizedBox(height: 28),
-],
-),
-),
-),
-],
-),
-),
-);
-}
-Widget _buildMuezzinBar(BuildContext context, String lang) {
-final options = ['aqsa', 'makkah', 'madinah'];
-return Container(
-width: double.infinity,
-padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-decoration: BoxDecoration(
-color: Colors.white.withValues(alpha: 0.92),
-borderRadius: BorderRadius.circular(20),
-border: Border.all(
-color: const Color(0xFFD4AF37).withValues(alpha: 0.5)),
-),
-child: Column(
-mainAxisSize: MainAxisSize.min,
-children: [
-Row(
-mainAxisAlignment: MainAxisAlignment.center,
-children: [
-GestureDetector(
-onTap: _togglePreviewAdhan,
-child: Container(
-padding:
-const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-decoration: BoxDecoration(
-color: _isPreviewPlaying
-? const Color(0xFF2E8B57)
-: const Color(0xFFD4AF37),
-borderRadius: BorderRadius.circular(16),
-),
-child: Row(
-mainAxisSize: MainAxisSize.min,
-children: [
-Icon(
-_isPreviewPlaying
-? Icons.stop_circle_rounded
-: Icons.play_circle_fill_rounded,
-color: Colors.white,
-size: scaleSize(context, 20),
-),
-const SizedBox(width: 5),
-Text(
-AppStrings.t(lang,
-_isPreviewPlaying ? 'stopAdhan' : 'playAdhan'),
-style: TextStyle(
-fontSize: scaleSize(context, 14),
-fontWeight: FontWeight.bold,
-color: Colors.white,
-),
-),
-],
-),
-),
-),
-],
-),
-const SizedBox(height: 8),
-Row(
-children: options.map((id) {
-final selected = _selectedMuezzin == id;
-return Expanded(
-child: GestureDetector(
-onTap: () => _selectMuezzin(id),
-child: Container(
-margin: const EdgeInsets.symmetric(horizontal: 3),
-padding:
-const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
-decoration: BoxDecoration(
-color: selected
-? const Color(0xFF8C6614)
-: const Color(0xFFD4AF37).withValues(alpha: 0.14),
-borderRadius: BorderRadius.circular(14),
-border: Border.all(
-color: selected
-? const Color(0xFF8C6614)
-: const Color(0xFFD4AF37).withValues(alpha: 0.4),
-),
-),
-child: FittedBox(
-fit: BoxFit.scaleDown,
-child: Row(
-mainAxisAlignment: MainAxisAlignment.center,
-children: [
-Icon(
-selected && _isPreviewPlaying
-? Icons.graphic_eq_rounded
-: Icons.volume_up_rounded,
-size: scaleSize(context, 16),
-color: selected
-? Colors.white
-: const Color(0xFF6E5010),
-),
-const SizedBox(width: 4),
-Text(
-AppStrings.t(lang, id),
-style: TextStyle(
-fontSize: scaleSize(context, 14),
-fontWeight: FontWeight.bold,
-color: selected
-? Colors.white
-: const Color(0xFF5A4820),
-),
-),
-],
-),
-),
-),
-),
-);
-}).toList(),
-),
-],
-),
-);
-}
-Widget _buildLanguageMenu(BuildContext context) {
-const labels = {'ar': 'عربي', 'fr': 'FR', 'en': 'EN'};
-return PopupMenuButton(
-onSelected: widget.onLanguageChanged,
-shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-itemBuilder: (BuildContext ctx) => [
-PopupMenuItem(
-value: 'ar',
-child: Text('العربية (Reem Kufi)',
-style: TextStyle(fontSize: scaleSize(context, 16)))),
-PopupMenuItem(
-value: 'fr',
-child: Text('Français',
-style: TextStyle(fontSize: scaleSize(context, 16)))),
-PopupMenuItem(
-value: 'en',
-child: Text('English',
-style: TextStyle(fontSize: scaleSize(context, 16)))),
-],
-child: Container(
-padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-decoration: BoxDecoration(
-color: const Color(0xFFD4AF37),
-borderRadius: BorderRadius.circular(18),
-),
-child: Row(
-children: [
-Icon(Icons.language,
-size: scaleSize(context, 18), color: Colors.white),
-const SizedBox(width: 4),
-Text(
-labels[widget.lang] ?? 'عربي',
-style: TextStyle(
-color: Colors.white,
-fontWeight: FontWeight.bold,
-fontSize: scaleSize(context, 15),
-),
-),
-],
-),
-),
-);
-}
-Widget _buildQiblaDial(BuildContext context, String lang,
-String nextPrayerName, DateTime? nextPrayerTime) {
-final distanceKm = _distanceToKaabaKm().round();
-final dialOuter = scaleSize(context, 200);
-final dialInner = scaleSize(context, 190);
-return StreamBuilder(
-stream: FlutterQiblah.qiblahStream,
-builder: (context, snapshot) {
-final qiblahAngle = snapshot.hasData
-? (snapshot.data!.qiblah * (math.pi / 180) * -1)
-: 0.0;
-final offsetDeg =
-snapshot.hasData ? ((snapshot.data!.offset) % 360) : 0.0;
-final isAligned = snapshot.hasData &&
-(offsetDeg.abs() < 4 || (360 - offsetDeg.abs()) < 4);
-if (isAligned) {
-HapticFeedback.selectionClick();
-}
-return Column(
-children: [
-Text(
-'$distanceKm ${AppStrings.t(lang, 'toKaaba')}',
-style: TextStyle(
-fontSize: scaleSize(context, 15),
-fontWeight: FontWeight.w700,
-color: const Color(0xFF7D5D18),
-),
-),
-const SizedBox(height: 6),
-SizedBox(
-width: dialOuter,
-height: dialOuter,
-child: Stack(
-alignment: Alignment.center,
-children: [
-Container(
-width: dialInner,
-height: dialInner,
-decoration: BoxDecoration(
-shape: BoxShape.circle,
-color: Colors.white.withValues(alpha: 0.65),
-border: Border.all(
-color: isAligned
-? const Color(0xFF2E8B57)
-: const Color(0xFFD4AF37),
-width: isAligned ? 3.5 : 2.2,
-),
-boxShadow: [
-BoxShadow(
-color:
-const Color(0xFFD4AF37).withValues(alpha: 0.25),
-blurRadius: 18,
-spreadRadius: 2,
-),
-],
-),
-),
-Transform.rotate(
-angle: qiblahAngle,
-child: Align(
-alignment: Alignment.topCenter,
-child: Container(
-padding: const EdgeInsets.all(7),
-decoration: BoxDecoration(
-color: isAligned
-? const Color(0xFF2E8B57)
-: const Color(0xFFD4AF37),
-shape: BoxShape.circle,
-),
-child: Icon(
-Icons.mosque_rounded,
-color: Colors.white,
-size: scaleSize(context, 22),
-),
-),
-),
-),
-Column(
-mainAxisSize: MainAxisSize.min,
-children: [
-Text(
-AppStrings.t(lang, 'nextPrayer'),
-style: TextStyle(
-fontSize: scaleSize(context, 13.5),
-letterSpacing: 0.6,
-color: const Color(0xFF8C6614),
-fontWeight: FontWeight.w700,
-),
-),
-Text(
-nextPrayerName,
-style: TextStyle(
-fontSize: scaleSize(context, 28),
-fontWeight: FontWeight.bold,
-color: const Color(0xFF1E1E1E),
-),
-),
-if (nextPrayerTime != null)
-Text(
-_format24h(nextPrayerTime),
-style: TextStyle(
-fontSize: scaleSize(context, 26),
-fontWeight: FontWeight.w800,
-color: const Color(0xFFB38728),
-),
-),
-const SizedBox(height: 4),
-Container(
-padding: const EdgeInsets.symmetric(
-horizontal: 12, vertical: 4),
-decoration: BoxDecoration(
-color:
-const Color(0xFFD4AF37).withValues(alpha: 0.2),
-borderRadius: BorderRadius.circular(14),
-),
-child: Text(
-'${AppStrings.t(lang, 'in')} ${_formatCountdown(_remaining)}',
-style: TextStyle(
-fontSize: scaleSize(context, 14.5),
-fontWeight: FontWeight.w800,
-color: const Color(0xFF6E5010),
-),
-),
-),
-],
-),
-],
-),
-),
-],
-);
+if (_prayers != null)
+...[
+MapEntry(Prayer.fajr, _prayers!.fajr),
+MapEntry(Prayer.sunrise, _prayers!.sunrise),
+MapEntry(Prayer.dhuhr, _prayers!.dhuhr),
+MapEntry(Prayer.asr, _prayers!.asr),
+MapEntry(Prayer.maghrib, _prayers!.maghrib),
+MapEntry(Prayer.isha, _prayers!.isha),
+].map((e) {
+final isNext = e.key == target.key;
+final iq = _iqamaMins[e.key] ?? 0;
+final mode = _modes[e.key] ?? PrayerAlertMode.adhan;
+return GestureDetector(
+onTap: () {
+setState(() {
+_modes[e.key] = mode == PrayerAlertMode.adhan
+? PrayerAlertMode.beep
+: (mode == PrayerAlertMode.beep
+? PrayerAlertMode.mute
+: PrayerAlertMode.adhan);
+});
+_scheduleAll();
 },
-);
-}
-Widget _buildPrayerTile(
-BuildContext context, Prayer prayer, DateTime time, Prayer activePrayer) {
-final isNext = prayer == activePrayer;
-final mode = _alertModes[prayer] ?? PrayerAlertMode.adhan;
-final iqamaMins = _iqamaOffsetMinutes(prayer);
-final (IconData iconData, Color iconColor, String modeLabel) = switch (mode) {
-PrayerAlertMode.adhan => (
-Icons.volume_up_rounded,
-const Color(0xFFD4AF37),
-AppStrings.t(widget.lang, 'modeAdhan')
-),
-PrayerAlertMode.beep => (
-Icons.notifications_active_rounded,
-const Color(0xFF2E8B57),
-AppStrings.t(widget.lang, 'modeBeep')
-),
-PrayerAlertMode.mute => (
-Icons.volume_off_rounded,
-Colors.grey.shade400,
-AppStrings.t(widget.lang, 'modeMute')
-),
-};
-return Container(
-margin: const EdgeInsets.only(bottom: 11),
-padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+child: Container(
+margin: const EdgeInsets.only(bottom: 6),
+padding: const EdgeInsets.symmetric(
+horizontal: 14, vertical: 12),
 decoration: BoxDecoration(
-color: Colors.white,
-borderRadius: BorderRadius.circular(16),
-border: Border.all(
 color: isNext
-? const Color(0xFFD4AF37)
-: Colors.grey.withValues(alpha: 0.15),
-width: isNext ? 2.2 : 1,
-),
-boxShadow: isNext
-? [
-BoxShadow(
-color: const Color(0xFFD4AF37).withValues(alpha: 0.2),
-blurRadius: 10,
-offset: const Offset(0, 4),
-)
-]
+? Colors.white
+: Colors.white.withValues(alpha: 0.55),
+borderRadius: BorderRadius.circular(14),
+border: isNext
+? Border.all(
+color: const Color(0xFFC99B3B),
+width: 1.3)
 : null,
 ),
 child: Row(
 children: [
-GestureDetector(
-onTap: () => _cycleAlertMode(prayer),
-child: Container(
-padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-decoration: BoxDecoration(
-color: iconColor.withValues(alpha: 0.14),
-borderRadius: BorderRadius.circular(12),
-border: Border.all(color: iconColor.withValues(alpha: 0.45)),
-),
-child: Row(
-mainAxisSize: MainAxisSize.min,
-children: [
-Icon(iconData, size: scaleSize(context, 22), color: iconColor),
-const SizedBox(width: 5),
-Text(
-modeLabel,
-style: TextStyle(
-fontSize: scaleSize(context, 13.5),
-fontWeight: FontWeight.w700,
-color: mode == PrayerAlertMode.mute
-? Colors.grey.shade600
-: const Color(0xFF1E1E1E),
-),
-),
-],
-),
-),
-),
-const SizedBox(width: 12),
 Expanded(
-child: Text(
-AppStrings.t(widget.lang, prayer.name),
-style: TextStyle(
-fontSize: scaleSize(context, 20),
-fontWeight: isNext ? FontWeight.bold : FontWeight.w700,
-color: const Color(0xFF1E1E1E),
-),
-),
-),
-Column(
-crossAxisAlignment: CrossAxisAlignment.end,
+child: Column(
+crossAxisAlignment:
+CrossAxisAlignment.start,
 children: [
-Text(
-_format24h(time),
-style: TextStyle(
-fontSize: scaleSize(context, 21.5),
-fontWeight: FontWeight.bold,
-color: isNext
-? const Color(0xFFB38728)
-: const Color(0xFF1E1E1E),
-),
-),
-if (iqamaMins > 0)
-Row(
-mainAxisSize: MainAxisSize.min,
-children: [
-Icon(
-Icons.notifications_none_rounded,
-size: scaleSize(context, 13.5),
-color: const Color(0xFF2E8B57),
-),
-const SizedBox(width: 3),
-Text(
-'${AppStrings.t(widget.lang, 'iqama')} ${_format24h(time.add(Duration(minutes: iqamaMins)))}',
-style: TextStyle(
-fontSize: scaleSize(context, 13.5),
-fontWeight: FontWeight.w700,
-color: const Color(0xFF2E8B57),
-),
-),
-],
-),
-],
-),
-],
-),
-);
-}
-Widget _buildSimpleTimeRow(
-BuildContext context, String label, DateTime time) {
-return Padding(
-padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-child: Row(
-mainAxisAlignment: MainAxisAlignment.spaceBetween,
-children: [
-Text(label,
-style: TextStyle(
-color: const Color(0xFF4A463F),
-fontSize: scaleSize(context, 17),
+Text(AppStrings.t(lang, e.key.name),
+style: const TextStyle(
+fontSize: 17,
 fontWeight: FontWeight.w600)),
-Text(_format24h(time),
-style: TextStyle(
-color: const Color(0xFF1E1E1E),
-fontWeight: FontWeight.bold,
-fontSize: scaleSize(context, 18))),
+if (iq > 0)
+Text(
+'${AppStrings.t(lang, 'iqama')} ${_fmt(e.value.add(Duration(minutes: iq)))} (+${iq}m)',
+style: const TextStyle(
+fontSize: 12,
+color: Color(0xFF8C6614))),
 ],
 ),
+),
+Icon(
+mode == PrayerAlertMode.adhan
+? Icons.volume_up_rounded
+: (mode == PrayerAlertMode.beep
+? Icons.vibration_rounded
+: Icons.volume_off_rounded),
+size: 20,
+),
+const SizedBox(width: 14),
+Text(_fmt(e.value),
+style: const TextStyle(
+fontSize: 17,
+fontWeight: FontWeight.w700)),
+],
+),
+),
+);
+}),
+const SizedBox(height: 24),
+],
+),
+),
+],
+),
+),
+);
+},
 );
 }
 }
-class MoonPhasePainter extends CustomPainter {
-final double phase;
-MoonPhasePainter({required this.phase});
-@override
-void paint(Canvas canvas, Size size) {
-final center = Offset(size.width / 2, size.height / 2);
-final radius = size.width / 2;
-final darkPaint = Paint()..color = const Color(0xFF2B2823);
-final goldPaint = Paint()..color = const Color(0xFFD4AF37);
-final borderPaint = Paint()
-..color = const Color(0xFFB38728)
-..style = PaintingStyle.stroke
-..strokeWidth = 1.5;
-canvas.drawCircle(center, radius, darkPaint);
-final path = Path();
-final isWaxing = phase <= 0.5;
-final normalized = isWaxing ? phase * 2 : (1 - phase) * 2;
-final sweepOffset = radius * (1 - 2 * normalized);
-if (isWaxing) {
-path.addArc(
-Rect.fromCircle(center: center, radius: radius),
--math.pi / 2,
-math.pi,
-);
-path.arcTo(
-Rect.fromCenter(
-center: center, width: sweepOffset.abs() * 2, height: radius * 2),
-math.pi / 2,
-sweepOffset >= 0 ? -math.pi : math.pi,
-false,
-);
-} else {
-path.addArc(
-Rect.fromCircle(center: center, radius: radius),
-math.pi / 2,
-math.pi,
-);
-path.arcTo(
-Rect.fromCenter(
-center: center, width: sweepOffset.abs() * 2, height: radius * 2),
--math.pi / 2,
-sweepOffset >= 0 ? math.pi : -math.pi,
-false,
-);
-}
-canvas.drawPath(path, goldPaint);
-canvas.drawCircle(center, radius, borderPaint);
-}
-@override
-bool shouldRepaint(covariant MoonPhasePainter oldDelegate) =>
-oldDelegate.phase != phase;
+class QiblaBeamPainter extends CustomPainter {
+  final String lang;
+  final double angleDeg;
+  final bool aligned;
+  final String distText;
+  final String altText;
+  final String guideText;
+
+  QiblaBeamPainter({
+    required this.lang,
+    required this.angleDeg,
+    required this.aligned,
+    required this.distText,
+    required this.altText,
+    required this.guideText,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = Offset(size.width / 2, size.height / 2 + 4);
+    const r = 92.0;
+    final rad = angleDeg * math.pi / 180.0;
+
+    // 1. Faisceau lumineux rotatif vers la Qibla
+    canvas.save();
+    canvas.translate(c.dx, c.dy);
+    canvas.rotate(rad);
+    final beam = Path()
+      ..moveTo(-12, 0)
+      ..lineTo(-185, -400)
+      ..lineTo(185, -400)
+      ..lineTo(12, 0)
+      ..close();
+    canvas.drawPath(
+      beam,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.bottomCenter,
+          end: Alignment.topCenter,
+          colors: [
+            Colors.white.withValues(alpha: aligned ? 0.72 : 0.52),
+            Colors.white.withValues(alpha: 0.0),
+          ],
+        ).createShader(const Rect.fromLTWH(-185, -400, 370, 400)),
+    );
+    canvas.restore();
+
+    // 2. Cercle principal de la boussole
+    canvas.drawCircle(
+      c,
+      r,
+      Paint()
+        ..color = Colors.white.withValues(alpha: aligned ? 0.90 : 0.60)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6,
+    );
+
+    // 3. Médaillon Kaaba style Nusuk fixé en haut du cercle (12h)
+    final kCenter = Offset(c.dx, c.dy - r);
+    canvas.drawCircle(
+      kCenter,
+      20,
+      Paint()
+        ..color = Colors.black.withValues(alpha: 0.08)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+    );
+    canvas.drawCircle(kCenter, 19, Paint()..color = Colors.white);
+    _drawNusukKaabaWireframe(canvas, kCenter);
+
+    // 4. Flèche centrale blanche orientée vers la Qibla
+    canvas.save();
+    canvas.translate(c.dx, c.dy);
+    canvas.rotate(rad);
+    final arrow = Path()
+      ..moveTo(0, -21)
+      ..lineTo(15, 13)
+      ..lineTo(0, 6)
+      ..lineTo(-15, 13)
+      ..close();
+    canvas.drawPath(arrow, Paint()..color = Colors.white);
+
+    // 5. Point doré cerclé de blanc + trait pointillé sur le périmètre (comme Nusuk)
+    final dashPaint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.65)
+      ..strokeWidth = 2.0
+      ..strokeCap = StrokeCap.round;
+    for (double y = 34; y <= r - 12; y += 9) {
+      canvas.drawLine(Offset(0, y), Offset(0, y + 4), dashPaint);
+    }
+    canvas.drawCircle(const Offset(0, r), 7.5, Paint()..color = Colors.white);
+    canvas.drawCircle(
+      const Offset(0, r),
+      5.5,
+      Paint()..color = aligned ? const Color(0xFF2E9E5B) : const Color(0xFFC99B3B),
+    );
+    canvas.restore();
+
+    // 6. Textes courbés le long de l'arc extérieur (gauche, droite et bas)
+    _drawArcText(
+      canvas,
+      c,
+      r + 16,
+      distText,
+      startAngle: 2.68,
+      clockwise: true,
+      color: const Color(0xFF3E382E),
+      fontSize: 11.5,
+      prefixKaaba: true,
+    );
+    _drawArcText(
+      canvas,
+      c,
+      r + 16,
+      altText,
+      startAngle: -0.68,
+      clockwise: true,
+      color: const Color(0xFF3E382E),
+      fontSize: 11.5,
+      prefixWave: true,
+    );
+    _drawArcText(
+      canvas,
+      c,
+      r - 16,
+      guideText,
+      startAngle: 2.08,
+      clockwise: false,
+      color: const Color(0xFFC99B3B),
+      fontSize: 12.5,
+    );
+  }
+
+  void _drawNusukKaabaWireframe(Canvas canvas, Offset center) {
+    final stroke = Paint()
+      ..color = const Color(0xFF1A1816)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.15
+      ..strokeJoin = StrokeJoin.round;
+
+    final cx = center.dx;
+    final cy = center.dy;
+    const dx = 9.5;
+    const dy = 3.8;
+
+    // Losange du toit supérieur
+    final top = Path()
+      ..moveTo(cx, cy - 11.5)
+      ..lineTo(cx + dx, cy - 11.5 + dy)
+      ..lineTo(cx, cy - 11.5 + dy * 2)
+      ..lineTo(cx - dx, cy - 11.5 + dy)
+      ..close();
+    canvas.drawPath(top, stroke);
+
+    // Arêtes verticales gauche, centre, droite
+    canvas.drawLine(Offset(cx - dx, cy - 11.5 + dy), Offset(cx - dx, cy + 7.5), stroke);
+    canvas.drawLine(Offset(cx, cy - 11.5 + dy * 2), Offset(cx, cy + 11.2), stroke);
+    canvas.drawLine(Offset(cx + dx, cy - 11.5 + dy), Offset(cx + dx, cy + 7.5), stroke);
+
+    // Lignes horizontales en perspective (bandes de la Kiswah et base)
+    for (final offset in [4.2, 8.2, 11.5]) {
+      final yMid = cy - 11.5 + dy * 2 + offset;
+      final ySide = cy - 11.5 + dy + offset;
+      final band = Path()
+        ..moveTo(cx - dx, ySide)
+        ..lineTo(cx, yMid)
+        ..lineTo(cx + dx, ySide);
+      canvas.drawPath(band, stroke);
+    }
+  }
+
+  void _drawArcText(
+    Canvas canvas,
+    Offset center,
+    double radius,
+    String text, {
+    required double startAngle,
+    required bool clockwise,
+    required Color color,
+    required double fontSize,
+    bool prefixKaaba = false,
+    bool prefixWave = false,
+  }) {
+    final isAr = lang == 'ar';
+    if (isAr) {
+      // En arabe, dessiner le bloc complet sans couper les lettres liées
+      final tp = TextPainter(
+        text: TextSpan(
+          text: text,
+          style: TextStyle(fontSize: fontSize, fontWeight: FontWeight.w700, color: color),
+        ),
+        textDirection: TextDirection.rtl,
+      )..layout();
+      final posAngle = clockwise ? startAngle + 0.45 : startAngle - 0.50;
+      canvas.save();
+      canvas.translate(
+        center.dx + radius * math.cos(posAngle),
+        center.dy + radius * math.sin(posAngle),
+      );
+      canvas.rotate(posAngle + (clockwise ? math.pi / 2 : -math.pi / 2));
+      tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
+      canvas.restore();
+      return;
+    }
+
+    double currentAngle = startAngle;
+    final dir = clockwise ? 1.0 : -1.0;
+
+    if (prefixKaaba || prefixWave) {
+      final ix = center.dx + (radius + 2) * math.cos(currentAngle - 0.14);
+      final iy = center.dy + (radius + 2) * math.sin(currentAngle - 0.14);
+      canvas.save();
+      canvas.translate(ix, iy);
+      canvas.rotate(currentAngle - 0.14 + math.pi / 2);
+      final p = Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2;
+      if (prefixKaaba) {
+        canvas.drawRect(const Rect.fromLTWH(-5, -5, 10, 10), p);
+        canvas.drawLine(const Offset(-5, -2), const Offset(5, -2), p);
+      } else {
+        final w = Path()
+          ..moveTo(-6, 3)
+          ..quadraticBezierTo(-2, -5, 2, 1)
+          ..quadraticBezierTo(4, 4, 6, 1);
+        canvas.drawPath(w, p);
+      }
+      canvas.restore();
+    }
+
+    for (int i = 0; i < text.length; i++) {
+      final ch = text[i];
+      final tp = TextPainter(
+        text: TextSpan(
+          text: ch,
+          style: TextStyle(fontSize: fontSize, fontWeight: FontWeight.w600, color: color),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+
+      final step = (tp.width + 0.6) / radius;
+      final theta = currentAngle + dir * (step / 2);
+      canvas.save();
+      canvas.translate(
+        center.dx + radius * math.cos(theta),
+        center.dy + radius * math.sin(theta),
+      );
+      canvas.rotate(theta + (clockwise ? math.pi / 2 : -math.pi / 2));
+      tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
+      canvas.restore();
+      currentAngle += dir * step;
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant QiblaBeamPainter old) => true;
 }
