@@ -74,7 +74,7 @@ class CityLandmarkService {
       final found = await _geoSearchMosques(
         lat: lat,
         lon: lon,
-        radiusMeters: 15000,
+        radiusMeters: 10000,
         wikiLang: wLang,
       );
       for (final item in found) {
@@ -139,6 +139,8 @@ class CityLandmarkService {
         final thumb =
             (page['thumbnail'] as Map<String, dynamic>?)?['source'] as String?;
         if (thumb == null || !thumb.startsWith('http')) continue;
+        final tLower = thumb.toLowerCase();
+        if (tLower.endsWith('.svg') || tLower.contains('.svg/') || tLower.contains('map') || tLower.contains('flag') || tLower.contains('logo') || tLower.contains('blason')) continue;
         if (_isMosqueTitle(title)) {
           list.add(LandmarkInfo(title: title, imageUrl: thumb));
         }
@@ -186,6 +188,8 @@ class CityLandmarkService {
         final thumb =
             (page['thumbnail'] as Map<String, dynamic>?)?['source'] as String?;
         if (thumb == null || !thumb.startsWith('http')) continue;
+        final tLower = thumb.toLowerCase();
+        if (tLower.endsWith('.svg') || tLower.contains('.svg/') || tLower.contains('map') || tLower.contains('flag') || tLower.contains('logo') || tLower.contains('blason')) continue;
         if (_isMosqueTitle(title) && title.toLowerCase().contains(cityLower)) {
           list.add(LandmarkInfo(title: title, imageUrl: thumb));
         }
@@ -760,6 +764,7 @@ super.didUpdateWidget(oldWidget);
 if (oldWidget.lang != widget.lang) {
 _resolveCity(_coords.latitude, _coords.longitude);
 _scheduleAll();
+_syncWatch();
 }
 }
 @override
@@ -912,6 +917,18 @@ final params = CalculationMethod.muslim_world_league.getParameters();
 params.madhab = Madhab.shafi;
 return params;
 }
+  Future<void> _syncWatch() async {
+    if (_prayers == null) return;
+    try {
+      await _watchChannel.invokeMethod('syncPrayers', {
+        'city': _city, 'lang': widget.lang,
+        'lat': _coords.latitude, 'lon': _coords.longitude,
+        'fajr': _fmt(_prayers!.fajr), 'sunrise': _fmt(_prayers!.sunrise),
+        'dhuhr': _fmt(_prayers!.dhuhr), 'asr': _fmt(_prayers!.asr),
+        'maghrib': _fmt(_prayers!.maghrib), 'isha': _fmt(_prayers!.isha),
+      });
+    } catch (_) {}
+  }
 void _recalc() {
 final params = _buildParams();
 _prayers = PrayerTimes(_coords, DateComponents.from(DateTime.now()), params);
