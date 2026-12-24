@@ -680,11 +680,12 @@ State<FalahHomeScreen> createState() => _FalahHomeScreenState();
 class _FalahHomeScreenState extends State<FalahHomeScreen> with WidgetsBindingObserver {
 static const _geoChannel = MethodChannel('com.falah/geocoder');
   static const _audioChannel = MethodChannel('com.falah/audio');
+  static const _watchChannel = MethodChannel('com.falah/watch');
 final AudioPlayer _justPlayer = AudioPlayer();
 Coordinates _coords = Coordinates(34.8828, -1.3167);
 double _altitude = 773.0;
 String _city = '';
-List _mosques = const [];
+List<LandmarkInfo> _mosques = const [];
 int _mosqueIdx = 0;
 Timer? _mosqueTimer;
 String _muezzin = 'aqsa';

@@ -3,9 +3,10 @@ import UIKit
 import AVFoundation
 import CoreLocation
 import UserNotifications
+import WatchConnectivity
 
 @main
-@objc class AppDelegate: FlutterAppDelegate, AVAudioPlayerDelegate {
+@objc class AppDelegate: FlutterAppDelegate, AVAudioPlayerDelegate, WCSessionDelegate {
   private var audioPlayer: AVAudioPlayer?
   private var audioChannel: FlutterMethodChannel?
 
@@ -15,6 +16,11 @@ import UserNotifications
   ) -> Bool {
     UNUserNotificationCenter.current().delegate = self
     GeneratedPluginRegistrant.register(with: self)
+
+    if WCSession.isSupported() {
+      WCSession.default.delegate = self
+      WCSession.default.activate()
+    }
 
     if let registrar = self.registrar(forPlugin: "FalahNativeChannels") {
       let messenger = registrar.messenger()
@@ -76,6 +82,18 @@ import UserNotifications
           result(FlutterMethodNotImplemented)
         }
       }
+
+      let wChannel = FlutterMethodChannel(name: "com.falah/watch", binaryMessenger: messenger)
+      wChannel.setMethodCallHandler { call, result in
+        if call.method == "syncPrayers", let args = call.arguments as? [String: Any] {
+          if WCSession.isSupported() && WCSession.default.activationState == .activated {
+            try? WCSession.default.updateApplicationContext(args)
+          }
+          result(true)
+        } else {
+          result(FlutterMethodNotImplemented)
+        }
+      }
     }
 
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
@@ -84,4 +102,8 @@ import UserNotifications
   func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
     audioChannel?.invokeMethod("onAdhanFinished", arguments: nil)
   }
+
+  func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {}
+  func sessionDidBecomeInactive(_ session: WCSession) {}
+  func sessionDidDeactivate(_ session: WCSession) { WCSession.default.activate() }
 }
