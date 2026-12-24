@@ -16,29 +16,46 @@ struct WatchMainView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 6) {
-                // En-tête Ville + Boussole Qibla intégrée au centre
                 Text(store.city)
                     .font(.headline)
                     .foregroundColor(gold)
 
                 HStack(spacing: 12) {
                     ZStack {
+                        // Repère fixe en haut (12h) pour visualiser l'alignement exact
+                        Capsule()
+                            .fill(store.isAligned ? Color.green : Color.white.opacity(0.4))
+                            .frame(width: 3, height: 7)
+                            .offset(y: -27)
+
                         Circle()
                             .stroke(store.isAligned ? Color.green : gold, lineWidth: 2.5)
                             .frame(width: 54, height: 54)
+
                         Image(systemName: "location.north.fill")
                             .resizable()
                             .scaledToFit()
                             .frame(width: 20, height: 20)
                             .foregroundColor(store.isAligned ? .green : gold)
                             .rotationEffect(.degrees(store.qiblaAngle))
-                            .animation(.easeOut(duration: 0.2), value: store.qiblaAngle)
+                            .animation(.easeOut(duration: 0.15), value: store.qiblaAngle)
                     }
 
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Qibla")
-                            .font(.caption.bold())
-                            .foregroundColor(gold)
+                    VStack(alignment: .leading, spacing: 3) {
+                        HStack(spacing: 5) {
+                            Text("Qibla")
+                                .font(.caption.bold())
+                                .foregroundColor(store.isAligned ? .green : gold)
+
+                            // Petit témoin lumineux vert quand pile sur la Qibla
+                            if store.isAligned {
+                                Circle()
+                                    .fill(Color.green)
+                                    .frame(width: 8, height: 8)
+                                    .shadow(color: .green, radius: 4)
+                            }
+                        }
+
                         Text(store.isAligned ? "✓ Kaaba" : "\(Int(abs(store.qiblaAngle)))°")
                             .font(.footnote.monospacedDigit().bold())
                             .foregroundColor(store.isAligned ? .green : .white)
@@ -47,10 +64,14 @@ struct WatchMainView: View {
                 .padding(.vertical, 6)
                 .padding(.horizontal, 12)
                 .frame(maxWidth: .infinity)
-                .background(Color.white.opacity(0.10))
+                .background(store.isAligned ? Color.green.opacity(0.18) : Color.white.opacity(0.10))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12)
+                        .stroke(store.isAligned ? Color.green.opacity(0.8) : Color.clear, lineWidth: 1.5)
+                )
                 .cornerRadius(12)
+                .animation(.easeInOut(duration: 0.2), value: store.isAligned)
 
-                // Liste des horaires de prière
                 prayerRow(labels[0], store.fajr)
                 prayerRow(labels[1], store.sunrise)
                 prayerRow(labels[2], store.dhuhr)

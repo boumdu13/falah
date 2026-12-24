@@ -84,7 +84,7 @@ if diff > 180 { diff -= 360 }
 if diff < -180 { diff += 360 }
 DispatchQueue.main.async {
 self.qiblaAngle = diff
-let aligned = abs(diff) <= 4.0
+let aligned = abs(diff) <= 2.0
 self.isAligned = aligned
 if aligned && !self.wasAligned {
 WKInterfaceDevice.current().play(.success)
