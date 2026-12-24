@@ -6,11 +6,7 @@ struct FalahWatchApp: App {
 
     var body: some Scene {
         WindowGroup {
-            TabView {
-                WatchPrayersView(store: store)
-                WatchQiblaView(store: store)
-            }
-            .tabViewStyle(.verticalPage)
+            WatchMainView(store: store)
         }
     }
 }

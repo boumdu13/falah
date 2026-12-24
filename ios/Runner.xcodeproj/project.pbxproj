@@ -10,14 +10,19 @@
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
+		4D0C170124E7411288C09354 /* FalahWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 715209D1FD1044808FA250BF /* FalahWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		51A5228B3B4A4853B16AE561 /* FalahWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1716A1620B249C8A21C78ED /* FalahWatchApp.swift */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		77CDBD2B796DD958CB0BA6FA /* Pods_Runner.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B1337341A4EA157CC7AD175A /* Pods_Runner.framework */; };
 		7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */; };
+		81FE214D1DA545E891144E9D /* WatchPrayerStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAFB30D89AF8464AA6224269 /* WatchPrayerStore.swift */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
+		9E32024E88F74A3F8519DEB3 /* WatchViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FA2480D22F9486498D74642 /* WatchViews.swift */; };
 		A922910AB43A408A78F691A7 /* falah_makkah.caf in Resources */ = {isa = PBXBuildFile; fileRef = 91C4759D5F742AB108E18FEE /* falah_makkah.caf */; };
 		B652F4AFDBC4B39084EACF28 /* Pods_RunnerTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 881C3BE7B6783BA43C3A2374 /* Pods_RunnerTests.framework */; };
+		B7D4BDB9C04E48D79704AA5C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C305883A3EC54E7986148B69 /* Assets.xcassets */; };
 		CBB66F3C9B6F63A4EA2CA2D1 /* falah_aqsa.caf in Resources */ = {isa = PBXBuildFile; fileRef = 83D1ADCCC632CA3F3C099EF8 /* falah_aqsa.caf */; };
 		D699564E36F6B0779F6A27CE /* falah_madinah.caf in Resources */ = {isa = PBXBuildFile; fileRef = C367EC4C79DD31044C3F17B2 /* falah_madinah.caf */; };
 /* End PBXBuildFile section */
@@ -33,6 +38,17 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
+		82FE60E731E34D9BB6571FFE /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				4D0C170124E7411288C09354 /* FalahWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		9705A1C41CF9048500538489 /* Embed Frameworks */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -54,6 +70,8 @@
 		331C807B294A618700263BE5 /* RunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunnerTests.swift; sourceTree = "<group>"; };
 		331C8081294A63A400263BE5 /* RunnerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
+		4FA2480D22F9486498D74642 /* WatchViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchViews.swift; sourceTree = "<group>"; };
+		715209D1FD1044808FA250BF /* FalahWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FalahWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
@@ -72,10 +90,21 @@
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		B1337341A4EA157CC7AD175A /* Pods_Runner.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Runner.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		B47B5EEE47C91182E3806FCF /* Pods-Runner.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.release.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.release.xcconfig"; sourceTree = "<group>"; };
+		BAFB30D89AF8464AA6224269 /* WatchPrayerStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchPrayerStore.swift; sourceTree = "<group>"; };
+		BAFC80CF0BEB4E46AB2022C2 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		C305883A3EC54E7986148B69 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		C367EC4C79DD31044C3F17B2 /* falah_madinah.caf */ = {isa = PBXFileReference; includeInIndex = 1; path = falah_madinah.caf; sourceTree = "<group>"; };
+		D1716A1620B249C8A21C78ED /* FalahWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FalahWatchApp.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		4D3EB2E46C894743AD00C44E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		84C5902EABC770C16CF43B9D /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -131,6 +160,7 @@
 		97C146E51CF9000F007C117D = {
 			isa = PBXGroup;
 			children = (
+				C5CD5EA8F66D44FE8B670F2C /* FalahWatch */,
 				9740EEB11CF90186004384FC /* Flutter */,
 				97C146F01CF9000F007C117D /* Runner */,
 				97C146EF1CF9000F007C117D /* Products */,
@@ -143,6 +173,7 @@
 		97C146EF1CF9000F007C117D /* Products */ = {
 			isa = PBXGroup;
 			children = (
+				715209D1FD1044808FA250BF /* FalahWatch.app */,
 				97C146EE1CF9000F007C117D /* Runner.app */,
 				331C8081294A63A400263BE5 /* RunnerTests.xctest */,
 			);
@@ -168,6 +199,18 @@
 			path = Runner;
 			sourceTree = "<group>";
 		};
+		C5CD5EA8F66D44FE8B670F2C /* FalahWatch */ = {
+			isa = PBXGroup;
+			children = (
+				D1716A1620B249C8A21C78ED /* FalahWatchApp.swift */,
+				BAFB30D89AF8464AA6224269 /* WatchPrayerStore.swift */,
+				4FA2480D22F9486498D74642 /* WatchViews.swift */,
+				BAFC80CF0BEB4E46AB2022C2 /* Info.plist */,
+				C305883A3EC54E7986148B69 /* Assets.xcassets */,
+			);
+			path = FalahWatch;
+			sourceTree = "<group>";
+		};
 		F3EABC89885B4A842EBAD2D8 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
@@ -185,6 +228,7 @@
 			buildConfigurationList = 331C8087294A63A400263BE5 /* Build configuration list for PBXNativeTarget "RunnerTests" */;
 			buildPhases = (
 				16CB15E462A70935F31D8FF0 /* [CP] Check Pods Manifest.lock */,
+				82FE60E731E34D9BB6571FFE /* Embed Watch Content */,
 				331C807D294A63A400263BE5 /* Sources */,
 				331C807F294A63A400263BE5 /* Resources */,
 				84C5902EABC770C16CF43B9D /* Frameworks */,
@@ -198,6 +242,23 @@
 			productName = RunnerTests;
 			productReference = 331C8081294A63A400263BE5 /* RunnerTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		4C46C53884D14164AA7E31A5 /* FalahWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AEED5A8B599A476696F99831 /* Build configuration list for PBXNativeTarget "FalahWatch" */;
+			buildPhases = (
+				3C514B69FAB9452593F1776E /* Sources */,
+				4D3EB2E46C894743AD00C44E /* Frameworks */,
+				97CBEBF8FF7341899B328885 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FalahWatch;
+			productName = FalahWatch;
+			productReference = 715209D1FD1044808FA250BF /* FalahWatch.app */;
+			productType = "com.apple.product-type.application";
 		};
 		97C146ED1CF9000F007C117D /* Runner */ = {
 			isa = PBXNativeTarget;
@@ -254,6 +315,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
+				4C46C53884D14164AA7E31A5 /* FalahWatch */,
 				97C146ED1CF9000F007C117D /* Runner */,
 				331C8080294A63A400263BE5 /* RunnerTests */,
 			);
@@ -279,6 +341,14 @@
 				CBB66F3C9B6F63A4EA2CA2D1 /* falah_aqsa.caf in Resources */,
 				A922910AB43A408A78F691A7 /* falah_makkah.caf in Resources */,
 				D699564E36F6B0779F6A27CE /* falah_madinah.caf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		97CBEBF8FF7341899B328885 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B7D4BDB9C04E48D79704AA5C /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -385,6 +455,16 @@
 			buildActionMask = 2147483647;
 			files = (
 				331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		3C514B69FAB9452593F1776E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				51A5228B3B4A4853B16AE561 /* FalahWatchApp.swift in Sources */,
+				81FE214D1DA545E891144E9D /* WatchPrayerStore.swift in Sources */,
+				9E32024E88F74A3F8519DEB3 /* WatchViews.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -711,6 +791,54 @@
 			};
 			name = Release;
 		};
+		D1986186DFFB4D079B0EB53B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				COMPANION_BUNDLE_IDENTIFIER = com.falah.falah;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = FalahWatch/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.falah.falah.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+		EDD1596CE25C4F5EB467E27C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				COMPANION_BUNDLE_IDENTIFIER = com.falah.falah;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = FalahWatch/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.falah.falah.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -740,6 +868,15 @@
 				97C147061CF9000F007C117D /* Debug */,
 				97C147071CF9000F007C117D /* Release */,
 				249021D4217E4FDB00AE95B9 /* Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AEED5A8B599A476696F99831 /* Build configuration list for PBXNativeTarget "FalahWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EDD1596CE25C4F5EB467E27C /* Debug */,
+				D1986186DFFB4D079B0EB53B /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

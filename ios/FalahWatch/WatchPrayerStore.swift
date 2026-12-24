@@ -29,6 +29,7 @@ final class WatchPrayerStore: NSObject, ObservableObject, WCSessionDelegate, CLL
         }
         locManager.delegate = self
         locManager.requestWhenInUseAuthorization()
+        locManager.startUpdatingLocation()
         if CLLocationManager.headingAvailable() {
             locManager.startUpdatingHeading()
         }
@@ -66,7 +67,16 @@ if let v = applicationContext["lat"] as? Double { self.lat = v; d.set(v, forKey:
 if let v = applicationContext["lon"] as? Double { self.lon = v; d.set(v, forKey: "lon") }
 }
 }
-func locationManager(_ manager: CLLocationManager, didUpdateHeading newHeading: CLHeading) {
+func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        if let loc = locations.last {
+            self.lat = loc.coordinate.latitude
+            self.lon = loc.coordinate.longitude
+            UserDefaults.standard.set(self.lat, forKey: "lat")
+            UserDefaults.standard.set(self.lon, forKey: "lon")
+        }
+    }
+
+    func locationManager(_ manager: CLLocationManager, didUpdateHeading newHeading: CLHeading) {
 let heading = newHeading.trueHeading >= 0 ? newHeading.trueHeading : newHeading.magneticHeading
 let bearing = qiblaBearing(lat: lat, lon: lon)
 var diff = (bearing - heading).truncatingRemainder(dividingBy: 360)

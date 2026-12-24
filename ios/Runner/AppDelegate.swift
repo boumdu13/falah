@@ -86,7 +86,7 @@ import WatchConnectivity
       let wChannel = FlutterMethodChannel(name: "com.falah/watch", binaryMessenger: messenger)
       wChannel.setMethodCallHandler { call, result in
         if call.method == "syncPrayers", let args = call.arguments as? [String: Any] {
-          if WCSession.isSupported() && WCSession.default.activationState == .activated {
+          if WCSession.isSupported() && WCSession.default.activationState == .activated && WCSession.default.isPaired && WCSession.default.isWatchAppInstalled {
             try? WCSession.default.updateApplicationContext(args)
           }
           result(true)

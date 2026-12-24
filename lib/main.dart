@@ -1169,17 +1169,7 @@ icon: Icon(_isPlaying
 label: Text(_isPlaying ? 'Stop' : 'Adhan'),
 ),
 ),
-const SizedBox(width: 10),
-Expanded(
-child: OutlinedButton.icon(
-onPressed: () {
-Navigator.pop(ctx);
-_test5s();
-},
-icon: const Icon(Icons.lock_clock_rounded, size: 18),
-label: Text(AppStrings.t(lang, 'testLock')),
-),
-),
+
 ],
 ),
 const SizedBox(height: 18),
