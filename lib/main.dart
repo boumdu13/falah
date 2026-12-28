@@ -1878,8 +1878,8 @@ if (iq > 0)
 if (e.key != Prayer.sunrise && mode == PrayerAlertMode.adhan)
   Padding(
     padding: const EdgeInsets.symmetric(horizontal: 6),
-    child: InkWell(
-      borderRadius: BorderRadius.circular(20),
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: () => _cyclePrayerMuezzin(e.key),
       onLongPress: () {
         setState(() => _muezzin = _prayerMuezzins[e.key] ?? _muezzin);
