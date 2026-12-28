@@ -459,6 +459,7 @@ static const Map<String, Map<String, String>> values = {
 'algeria': 'الجزائر (الجزائر العاصمة)',
 'mezghena': 'أذان مزغنة (الجزائر)',
 'boulaidi': 'الشيخ البولعيدي (1966)',
+'algerie2': 'الجزائر 2',
 'iqama': 'الإقامة',
 'testLock': 'اختبار الأذان (5 ثوانٍ)',
 'testLockHint': 'اقفل شاشة الآيفون الآن: سيؤذن بعد 5 ثوانٍ',
@@ -496,6 +497,7 @@ static const Map<String, Map<String, String>> values = {
 'algeria': 'Algeria (Algiers)',
 'mezghena': 'Mezghena Adhan (Algiers)',
 'boulaidi': 'Sheikh El Boulaidi (1966)',
+'algerie2': 'Algeria 2',
 'iqama': 'Iqama',
 'testLock': 'Tester Adhan (5s)',
 'testLockHint': 'Verrouillez l’iPhone maintenant : Adhan dans 5s',
@@ -541,8 +543,7 @@ static const Map<String, Map<String, String>> values = {
 'lastThird': 'Last third of the night',
 },
 };
-static String t(String lang, String key) =>
-values[lang]?[key] ?? values['fr']![key]!;
+static String t(String lang, String key) => (values[lang] ?? values['ar'])?[key] ?? values['en']?[key] ?? key;
 }
 class FalahApp extends StatefulWidget {
 final String initialLang;
