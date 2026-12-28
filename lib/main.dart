@@ -740,6 +740,16 @@ Prayer.asr: PrayerAlertMode.adhan,
 Prayer.maghrib: PrayerAlertMode.adhan,
 Prayer.isha: PrayerAlertMode.adhan,
 };
+final Map<Prayer, String> _prayerMuezzins = {
+Prayer.fajr: 'mezghena',
+Prayer.dhuhr: 'makkah',
+Prayer.asr: 'madinah',
+Prayer.maghrib: 'aqsa',
+Prayer.isha: 'boulaidi',
+};
+static const List<String> _allMuezzinIds = [
+  'aqsa', 'makkah', 'madinah', 'algeria', 'algerie2', 'mezghena', 'boulaidi'
+];
 final Map<Prayer, int> _iqamaMins = {
 Prayer.fajr: 20,
 Prayer.dhuhr: 15,
@@ -763,6 +773,7 @@ if (!mounted || _mosques.length <= 1) return;
 setState(() => _mosqueIdx = (_mosqueIdx + 1) % _mosques.length);
 });
 _loadPrefs();
+_loadPrayerMuezzins();
 _recalc();
 _initLocation();
 _justPlayer.playerStateStream.listen((state) {
@@ -777,6 +788,7 @@ final diff = nxt.value.difference(DateTime.now()).inSeconds;
 if (diff == 0 &&
 !_isPlaying &&
 (_modes[nxt.key] == PrayerAlertMode.adhan)) {
+_muezzin = _prayerMuezzins[nxt.key] ?? _muezzin;
 _toggleAudio();
 }
 setState(() {});
@@ -956,6 +968,34 @@ return params;
       });
     } catch (_) {}
   }
+Future<void> _loadPrayerMuezzins() async {
+  final p = await SharedPreferences.getInstance();
+  if (!mounted) return;
+  setState(() {
+    for (final pr in [Prayer.fajr, Prayer.dhuhr, Prayer.asr, Prayer.maghrib, Prayer.isha]) {
+      final saved = p.getString('muezzin_${pr.name}');
+      if (saved != null && _allMuezzinIds.contains(saved)) {
+        _prayerMuezzins[pr] = saved;
+      }
+    }
+  });
+  _scheduleAll();
+}
+
+Future<void> _cyclePrayerMuezzin(Prayer pr) async {
+  HapticFeedback.selectionClick();
+  final cur = _prayerMuezzins[pr] ?? _muezzin;
+  final idx = _allMuezzinIds.indexOf(cur);
+  final next = _allMuezzinIds[(idx + 1) % _allMuezzinIds.length];
+  setState(() {
+    _prayerMuezzins[pr] = next;
+    _muezzin = next;
+  });
+  final p = await SharedPreferences.getInstance();
+  await p.setString('muezzin_${pr.name}', next);
+  await _scheduleAll();
+}
+
 void _recalc() {
 final params = _buildParams();
 _prayers = PrayerTimes(_coords, DateComponents.from(DateTime.now()), params);
@@ -988,7 +1028,7 @@ title: '${AppStrings.t(widget.lang, 'appName')} • $label',
 body: label,
 when: dt,
 mode: mode,
-muezzinId: _muezzin,
+muezzinId: _prayerMuezzins[pr] ?? _muezzin,
 );
 }
 final iq = _iqamaMins[pr] ?? 0;
@@ -1835,6 +1875,53 @@ if (iq > 0)
 ],
 ),
 ),
+if (e.key != Prayer.sunrise && mode == PrayerAlertMode.adhan)
+  Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 6),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(20),
+      onTap: () => _cyclePrayerMuezzin(e.key),
+      onLongPress: () {
+        setState(() => _muezzin = _prayerMuezzins[e.key] ?? _muezzin);
+        _toggleAudio();
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(
+          color: const Color(0xFFC99B3B).withValues(alpha: 0.16),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: const Color(0xFFC99B3B).withValues(alpha: 0.55),
+            width: 0.9,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.graphic_eq_rounded,
+              size: 13,
+              color: Color(0xFF8C6614),
+            ),
+            const SizedBox(width: 4),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 74),
+              child: Text(
+                AppStrings.t(lang, _prayerMuezzins[e.key] ?? _muezzin).split('(').first.trim(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF6E4F0E),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  ),
 Icon(
 mode == PrayerAlertMode.adhan
 ? Icons.volume_up_rounded
@@ -1843,7 +1930,7 @@ mode == PrayerAlertMode.adhan
 : Icons.volume_off_rounded),
 size: 20,
 ),
-const SizedBox(width: 14),
+const SizedBox(width: 12),
 Text(_fmt(e.value),
 style: const TextStyle(
 fontSize: 17,
