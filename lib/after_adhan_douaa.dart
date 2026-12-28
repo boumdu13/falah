@@ -126,6 +126,7 @@ class _AfterAdhanDouaaBannerState extends State<AfterAdhanDouaaBanner>
 
     return Container(
       height: 36,
+      width: double.infinity,
       margin: const EdgeInsets.fromLTRB(18, 4, 18, 6),
       padding: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(
@@ -149,7 +150,8 @@ class _AfterAdhanDouaaBannerState extends State<AfterAdhanDouaaBanner>
           scrollDirection: Axis.horizontal,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: 40,
-          itemBuilder: (_, __) => Center(
+          itemBuilder: (context, index) => Container(
+            alignment: Alignment.center,
             child: Text(
               text,
               maxLines: 1,
