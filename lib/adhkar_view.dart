@@ -197,11 +197,11 @@ DhikrItem(ar: 'بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ 
 DhikrItem(ar: 'رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ ﷺ نَبِيًّا', translit: 'Raditu billahi Rabban, wa bil-Islami dinan, wa bi-Muhammadin ﷺ nabiyyan.', fr: 'J’agrée Allah comme Seigneur, l’Islam comme religion et Muhammad ﷺ comme Prophète.', en: 'I am pleased with Allah as my Lord, with Islam as my religion, and with Muhammad ﷺ as my Prophet.', targetCount: 3, ref: 'أحمد وأبو داود (٣ مرات)'),
 DhikrItem(ar: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ', translit: 'SubhanAllahi wa bihamdihi.', fr: 'Gloire et louange à Allah.', en: 'Glory and praise be to Allah.', targetCount: 100, ref: 'صحيح مسلم (١٠٠ مرة)'),
 ];
-static final List _morningList = [
+static final List<DhikrItem> _morningList = [
 ..._commonTop,
 const DhikrItem(ar: 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ', translit: 'Asbahna wa asbahal-mulku lillah...', fr: 'Nous voici au matin et la royauté appartient à Allah, louange à Allah...', en: 'We have reached the morning and all sovereignty belongs to Allah...', targetCount: 1, ref: 'ذكر الصباح • صحيح مسلم'),
 ];
-static final List _eveningList = [
+static final List<DhikrItem> _eveningList = [
 ..._commonTop,
 const DhikrItem(ar: 'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ', translit: 'Amsayna wa amsal-mulku lillah...', fr: 'Nous voici au soir et la royauté appartient à Allah, louange à Allah...', en: 'We have reached the evening and all sovereignty belongs to Allah...', targetCount: 1, ref: 'ذكر المساء • صحيح مسلم'),
 const DhikrItem(ar: 'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ', translit: 'A‘udhu bikalimatillahit-tammati min sharri ma khalaq.', fr: 'Je cherche protection auprès des paroles parfaites d’Allah contre le mal de ce qu’Il a créé.', en: 'I seek refuge in the Perfect Words of Allah from the evil of what He has created.', targetCount: 3, ref: 'ذكر المساء • صحيح مسلم (٣ مرات)'),
