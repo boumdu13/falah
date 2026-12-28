@@ -1,3 +1,4 @@
+import 'after_adhan_douaa.dart';
 import 'tasbih_view.dart';
 import 'qibla_haptic_service.dart';
 import 'dart:async';
@@ -1634,6 +1635,12 @@ guideText: guide,
 ),
 ],
 ),
+),
+AfterAdhanDouaaBanner(
+prayers: _prayers,
+now: now,
+lang: lang,
+isAdhanPlaying: _isPlaying,
 ),
 Builder(
 builder: (context) {
