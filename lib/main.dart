@@ -1094,7 +1094,6 @@ id: d * 20 + item.key + 10,
 }
 }
 }
-}
 if (_sunnahFasting) {
   for (final r in SunnahFastingService.upcomingReminders(now, widget.lang)) {
     await NotificationService.schedule(
@@ -1106,6 +1105,7 @@ if (_sunnahFasting) {
       muezzinId: _muezzin,
     );
   }
+}
 }
 Future<void> _test5s() async {
 HapticFeedback.mediumImpact();
