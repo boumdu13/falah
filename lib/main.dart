@@ -732,6 +732,8 @@ bool _isLocating = false;
 int _ayahOffset = math.Random().nextInt(10000);
 PrayerTimes? _prayers;
 Timer? _timer;
+Timer? _previewDebounce;
+Timer? _previewStopTimer;
 StreamSubscription? _posSub;
 final Map<Prayer, PrayerAlertMode> _modes = {
 Prayer.fajr: PrayerAlertMode.adhan,
@@ -812,6 +814,8 @@ _syncWatch();
 void dispose() {
 WidgetsBinding.instance.removeObserver(this);
 _timer?.cancel();
+_previewDebounce?.cancel();
+_previewStopTimer?.cancel();
 _mosqueTimer?.cancel();
 _posSub?.cancel();
 _justPlayer.dispose();
@@ -995,6 +999,26 @@ Future<void> _cyclePrayerMuezzin(Prayer pr) async {
   final p = await SharedPreferences.getInstance();
   await p.setString('muezzin_${pr.name}', next);
   await _scheduleAll();
+}
+
+Future<void> _previewMuezzin10s(String muezzinId) async {
+  _previewDebounce?.cancel();
+  _previewStopTimer?.cancel();
+  _previewDebounce = Timer(const Duration(milliseconds: 250), () async {
+    try {
+      await _audioChannel.invokeMethod('stopMuezzin');
+      final res = await _audioChannel.invokeMethod('playMuezzin', {'muezzin': muezzinId});
+      if (res == 'OK' && mounted) {
+        setState(() => _isPlaying = true);
+        _previewStopTimer = Timer(const Duration(seconds: 10), () async {
+          try {
+            await _audioChannel.invokeMethod('stopMuezzin');
+          } catch (_) {}
+          if (mounted) setState(() => _isPlaying = false);
+        });
+      }
+    } catch (_) {}
+  });
 }
 
 void _recalc() {
@@ -1206,6 +1230,7 @@ onSelectedItemChanged: (idx) async {
 HapticFeedback.selectionClick();
 setState(() => _muezzin = muezzins[idx]);
 setModal(() {});
+_previewMuezzin10s(_muezzin);
 final p = await SharedPreferences.getInstance();
 await p.setString('selected_muezzin', _muezzin);
 await _scheduleAll();
