@@ -1,3 +1,4 @@
+import 'sunnah_and_theme.dart';
 import 'after_adhan_douaa.dart';
 import 'tasbih_view.dart';
 import 'qibla_haptic_service.dart';
@@ -726,6 +727,8 @@ String _muezzin = 'aqsa';
 String _calcPref = 'auto';
 String _calcMethod = 'algeria';
 bool _iqamaEnabled = true;
+bool _isDark = false;
+bool _sunnahFasting = true;
 bool _showExtraTimes = true;
 bool _isPlaying = false;
 bool _isLocating = false;
@@ -777,6 +780,7 @@ setState(() => _mosqueIdx = (_mosqueIdx + 1) % _mosques.length);
 });
 _loadPrefs();
 _loadPrayerMuezzins();
+_loadThemeAndSunnah();
 _recalc();
 _initLocation();
 _justPlayer.playerStateStream.listen((state) {
@@ -1022,6 +1026,23 @@ Future<void> _previewMuezzin10s(String muezzinId) async {
   });
 }
 
+Future<void> _loadThemeAndSunnah() async {
+  final p = await SharedPreferences.getInstance();
+  if (!mounted) return;
+  setState(() {
+    _isDark = p.getBool('dark_mode') ?? false;
+    _sunnahFasting = p.getBool('sunnah_fasting') ?? true;
+  });
+}
+
+Future<void> _toggleDarkMode() async {
+  HapticFeedback.selectionClick();
+  final next = !_isDark;
+  setState(() => _isDark = next);
+  final p = await SharedPreferences.getInstance();
+  await p.setBool('dark_mode', next);
+}
+
 void _recalc() {
 final params = _buildParams();
 _prayers = PrayerTimes(_coords, DateComponents.from(DateTime.now()), params);
@@ -1073,6 +1094,18 @@ id: d * 20 + item.key + 10,
 }
 }
 }
+}
+if (_sunnahFasting) {
+  for (final r in SunnahFastingService.upcomingReminders(now, widget.lang)) {
+    await NotificationService.schedule(
+      id: r['id'] as int,
+      title: r['title'] as String,
+      body: r['body'] as String,
+      when: r['when'] as DateTime,
+      mode: PrayerAlertMode.beep,
+      muezzinId: _muezzin,
+    );
+  }
 }
 Future<void> _test5s() async {
 HapticFeedback.mediumImpact();
@@ -1358,6 +1391,33 @@ const SizedBox(height: 18),
 Row(
 mainAxisAlignment: MainAxisAlignment.spaceBetween,
 children: [
+Expanded(
+child: Text(
+lang == 'ar'
+? 'صيام السنة (الإثنين والخميس والأيام البيض)'
+: (lang == 'en'
+? 'Sunnah Fasting (Mon, Thu & White Days)'
+: 'Jeûne Sunnah (Lundi, Jeudi & Jours blancs)'),
+style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+),
+),
+Switch(
+value: _sunnahFasting,
+activeTrackColor: const Color(0xFFC99B3B),
+onChanged: (v) async {
+setState(() => _sunnahFasting = v);
+setModal(() {});
+final p = await SharedPreferences.getInstance();
+await p.setBool('sunnah_fasting', v);
+await _scheduleAll();
+},
+),
+],
+),
+const SizedBox(height: 8),
+Row(
+mainAxisAlignment: MainAxisAlignment.spaceBetween,
+children: [
 Text(AppStrings.t(lang, 'iqama'),
 style: const TextStyle(
 fontSize: 16, fontWeight: FontWeight.w700)),
@@ -1457,6 +1517,7 @@ final guide = !snap.hasData || aligned
 ? AppStrings.t(lang, 'turnLeft')
 : AppStrings.t(lang, 'turnRight'));
 return Scaffold(
+backgroundColor: _isDark ? const Color(0xFF0B1614) : const Color(0xFFF6F1E7),
 floatingActionButton: FloatingActionButton.extended(
   backgroundColor: const Color(0xFFD4AF37),
   foregroundColor: Colors.black,
@@ -1541,9 +1602,18 @@ color: Color(0xFF2B2823)),
 ),
 ),
 IconButton(
+onPressed: _toggleDarkMode,
+icon: Icon(
+_isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+color: _isDark ? const Color(0xFFF3D58D) : const Color(0xFF2B2823),
+),
+),
+IconButton(
 onPressed: _openSettingsWheelSheet,
-icon: const Icon(Icons.tune_rounded,
-color: Color(0xFF2B2823)),
+icon: Icon(
+Icons.tune_rounded,
+color: _isDark ? Colors.white : const Color(0xFF2B2823),
+),
 ),
 ],
 ),
@@ -1703,6 +1773,7 @@ guideText: guide,
 ],
 ),
 ),
+SunnahFastingPill(now: now, lang: lang, isDark: _isDark),
 AfterAdhanDouaaBanner(
 prayers: _prayers,
 now: now,
@@ -1870,9 +1941,9 @@ margin: const EdgeInsets.only(bottom: 6),
 padding: const EdgeInsets.symmetric(
 horizontal: 14, vertical: 12),
 decoration: BoxDecoration(
-color: isNext
-? Colors.white
-: Colors.white.withValues(alpha: 0.55),
+color: _isDark
+? (isNext ? const Color(0xFF152925) : const Color(0xFF10201D))
+: (isNext ? Colors.white : Colors.white.withValues(alpha: 0.55)),
 borderRadius: BorderRadius.circular(14),
 border: isNext
 ? Border.all(
@@ -1888,9 +1959,10 @@ crossAxisAlignment:
 CrossAxisAlignment.start,
 children: [
 Text(AppStrings.t(lang, e.key.name),
-style: const TextStyle(
+style: TextStyle(
 fontSize: 17,
-fontWeight: FontWeight.w600)),
+fontWeight: FontWeight.w600,
+color: _isDark ? Colors.white : const Color(0xFF1E1B16))),
 if (iq > 0)
   Text(
     "${AppStrings.t(lang, 'iqama')} ${_fmt(e.value.add(Duration(minutes: iq)))} (+${iq}m)",
@@ -1959,9 +2031,10 @@ size: 20,
 ),
 const SizedBox(width: 12),
 Text(_fmt(e.value),
-style: const TextStyle(
+style: TextStyle(
 fontSize: 17,
-fontWeight: FontWeight.w700)),
+fontWeight: FontWeight.w700,
+color: _isDark ? const Color(0xFFF3D58D) : const Color(0xFF1E1B16))),
 ],
 ),
 ),
