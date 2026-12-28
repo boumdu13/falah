@@ -1393,11 +1393,11 @@ floatingActionButton: FloatingActionButton.extended(
   backgroundColor: const Color(0xFFD4AF37),
   foregroundColor: Colors.black,
   icon: const Icon(Icons.fingerprint),
-  label: const Text("Tasbih", style: TextStyle(fontWeight: FontWeight.bold)),
+  label: Text(lang == 'ar' ? 'تسابيح' : 'Tasbih', style: lang == 'ar' ? GoogleFonts.reemKufi(fontWeight: FontWeight.bold) : const TextStyle(fontWeight: FontWeight.bold)),
   onPressed: () {
     QiblaHapticService.tasbihTap();
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const TasbihView()),
+      MaterialPageRoute(builder: (_) => TasbihView(lang: lang)),
     );
   },
 ),

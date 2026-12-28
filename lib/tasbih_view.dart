@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'qibla_haptic_service.dart';
 
 class TasbihView extends StatefulWidget {
-  const TasbihView({super.key});
+  final String lang;
+  const TasbihView({super.key, this.lang = 'ar'});
 
   @override
   State<TasbihView> createState() => _TasbihViewState();
@@ -10,11 +12,11 @@ class TasbihView extends StatefulWidget {
 
 class _TasbihViewState extends State<TasbihView> {
   final List<Map<String, String>> _adhkar = [
-    {'ar': 'سُبْحَانَ اللَّهِ', 'fr': 'SubhanAllah', 'target': '33'},
-    {'ar': 'الْحَمْدُ لِلَّهِ', 'fr': 'Alhamdulillah', 'target': '33'},
-    {'ar': 'اللَّهُ أَكْبَرُ', 'fr': 'Allahu Akbar', 'target': '33'},
-    {'ar': 'أَسْتَغْفِرُ اللَّهَ', 'fr': 'Astaghfirullah', 'target': '100'},
-    {'ar': 'لَا إِلَٰهَ إِلَّا اللَّهُ', 'fr': 'La ilaha illallah', 'target': '100'},
+    {'ar': 'سُبْحَانَ اللَّهِ', 'fr': 'SubhanAllah', 'en': 'SubhanAllah', 'target': '33'},
+    {'ar': 'الْحَمْدُ لِلَّهِ', 'fr': 'Alhamdulillah', 'en': 'Alhamdulillah', 'target': '33'},
+    {'ar': 'اللَّهُ أَكْبَرُ', 'fr': 'Allahu Akbar', 'en': 'Allahu Akbar', 'target': '33'},
+    {'ar': 'أَسْتَغْفِرُ اللَّهَ', 'fr': 'Astaghfirullah', 'en': 'Astaghfirullah', 'target': '100'},
+    {'ar': 'لَا إِلَٰهَ إِلَّا اللَّهُ', 'fr': 'La ilaha illallah', 'en': 'La ilaha illallah', 'target': '100'},
   ];
 
   int _selectedIndex = 0;
@@ -22,6 +24,22 @@ class _TasbihViewState extends State<TasbihView> {
   int _totalSession = 0;
 
   int get _currentTarget => int.parse(_adhkar[_selectedIndex]['target']!);
+
+  String _tr(String ar, String fr, String en) {
+    if (widget.lang == 'ar') return ar;
+    if (widget.lang == 'en') return en;
+    return fr;
+  }
+
+  TextStyle _font({
+    double size = 16,
+    FontWeight weight = FontWeight.w600,
+    Color color = Colors.white,
+  }) {
+    return widget.lang == 'ar'
+        ? GoogleFonts.reemKufi(fontSize: size, fontWeight: weight, color: color)
+        : TextStyle(fontSize: size, fontWeight: weight, color: color);
+  }
 
   Future<void> _increment() async {
     setState(() {
@@ -43,139 +61,179 @@ class _TasbihViewState extends State<TasbihView> {
     });
   }
 
+  Future<void> _exitTasbih() async {
+    await QiblaHapticService.tasbihTap();
+    if (mounted) {
+      Navigator.of(context).pop();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final isAr = widget.lang == 'ar';
     final current = _adhkar[_selectedIndex];
     final progress = (_count % _currentTarget == 0 && _count > 0)
         ? 1.0
         : (_count % _currentTarget) / _currentTarget;
 
-    return Scaffold(
-      backgroundColor: const Color(0xFF0D1B1E),
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        title: const Text('Tasbih', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-        centerTitle: true,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh, color: Color(0xFFD4AF37)),
-            onPressed: _reset,
-            tooltip: 'Réinitialiser',
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          SizedBox(
-            height: 48,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              itemCount: _adhkar.length,
-              itemBuilder: (context, index) {
-                final selected = index == _selectedIndex;
-                return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: ChoiceChip(
-                    label: Text(_adhkar[index]['fr']!),
-                    selected: selected,
-                    selectedColor: const Color(0xFFD4AF37),
-                    backgroundColor: const Color(0xFF162A2F),
-                    labelStyle: TextStyle(
-                      color: selected ? Colors.black : Colors.white70,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    onSelected: (_) async {
-                      await QiblaHapticService.tasbihTap();
-                      setState(() {
-                        _selectedIndex = index;
-                        _count = 0;
-                      });
-                    },
-                  ),
-                );
-              },
+    return Directionality(
+      textDirection: isAr ? TextDirection.rtl : TextDirection.ltr,
+      child: Scaffold(
+        backgroundColor: const Color(0xFF0D1B1E),
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          leading: IconButton(
+            icon: Icon(
+              isAr ? Icons.arrow_forward_ios_rounded : Icons.arrow_back_ios_new_rounded,
+              color: const Color(0xFFD4AF37),
             ),
+            onPressed: _exitTasbih,
+            tooltip: _tr('رجوع', 'Retour', 'Back'),
           ),
-          const SizedBox(height: 24),
-          Text(
-            current['ar']!,
-            style: const TextStyle(
-              color: Color(0xFFD4AF37),
-              fontSize: 34,
-              fontWeight: FontWeight.bold,
+          title: Text(
+            _tr('تسابيح', 'Tasbih', 'Tasbih'),
+            style: _font(size: 22, weight: FontWeight.bold),
+          ),
+          centerTitle: true,
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.refresh, color: Color(0xFFD4AF37)),
+              onPressed: _reset,
+              tooltip: _tr('إعادة ضبط', 'Réinitialiser', 'Reset'),
             ),
-            textAlign: TextAlign.center,
+          ],
+        ),
+        floatingActionButton: FloatingActionButton.extended(
+          backgroundColor: const Color(0xFFD4AF37),
+          foregroundColor: Colors.black,
+          icon: const Icon(Icons.fingerprint),
+          label: Text(
+            _tr('خروج', 'Quitter Tasbih', 'Exit Tasbih'),
+            style: _font(size: 15, weight: FontWeight.bold, color: Colors.black),
           ),
-          const SizedBox(height: 6),
-          Text(
-            '${current['fr']} • Objectif : $_currentTarget',
-            style: const TextStyle(color: Colors.white60, fontSize: 15),
-          ),
-          Expanded(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: _increment,
-              child: Center(
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    SizedBox(
-                      width: 230,
-                      height: 230,
-                      child: CircularProgressIndicator(
-                        value: progress,
-                        strokeWidth: 10,
-                        backgroundColor: Colors.white12,
-                        valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFD4AF37)),
+          onPressed: _exitTasbih,
+        ),
+        body: Column(
+          children: [
+            SizedBox(
+              height: 48,
+              child: ListView.builder(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                itemCount: _adhkar.length,
+                itemBuilder: (context, index) {
+                  final selected = index == _selectedIndex;
+                  final chipText = isAr
+                      ? _adhkar[index]['ar']!
+                      : _adhkar[index][widget.lang] ?? _adhkar[index]['fr']!;
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: ChoiceChip(
+                      label: Text(
+                        chipText,
+                        style: _font(
+                          size: isAr ? 15 : 14,
+                          weight: FontWeight.w600,
+                          color: selected ? Colors.black : Colors.white70,
+                        ),
                       ),
+                      selected: selected,
+                      selectedColor: const Color(0xFFD4AF37),
+                      backgroundColor: const Color(0xFF162A2F),
+                      onSelected: (_) async {
+                        await QiblaHapticService.tasbihTap();
+                        setState(() {
+                          _selectedIndex = index;
+                          _count = 0;
+                        });
+                      },
                     ),
-                    Container(
-                      width: 195,
-                      height: 195,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: const Color(0xFF162A2F),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFFD4AF37).withValues(alpha: 0.18),
-                            blurRadius: 24,
-                            spreadRadius: 2,
-                          ),
-                        ],
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 24),
+            Text(
+              current['ar']!,
+              style: GoogleFonts.reemKufi(
+                color: const Color(0xFFD4AF37),
+                fontSize: 34,
+                fontWeight: FontWeight.bold,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 6),
+            Text(
+              isAr
+                  ? 'الهدف : $_currentTarget'
+                  : '${current[widget.lang] ?? current['fr']} • ${_tr('', 'Objectif', 'Target')} : $_currentTarget',
+              style: _font(size: 15, weight: FontWeight.w500, color: Colors.white60),
+            ),
+            Expanded(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: _increment,
+                child: Center(
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      SizedBox(
+                        width: 230,
+                        height: 230,
+                        child: CircularProgressIndicator(
+                          value: progress,
+                          strokeWidth: 10,
+                          backgroundColor: Colors.white12,
+                          valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFD4AF37)),
+                        ),
                       ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            '$_count',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 58,
-                              fontWeight: FontWeight.bold,
+                      Container(
+                        width: 195,
+                        height: 195,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: const Color(0xFF162A2F),
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFFD4AF37).withValues(alpha: 0.18),
+                              blurRadius: 24,
+                              spreadRadius: 2,
                             ),
-                          ),
-                          const Text(
-                            'Toucher pour compter',
-                            style: TextStyle(color: Colors.white54, fontSize: 12),
-                          ),
-                        ],
+                          ],
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              '$_count',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 58,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            Text(
+                              _tr('اضغط للتسبيح', 'Toucher pour compter', 'Tap to count'),
+                              style: _font(size: 13, weight: FontWeight.w500, color: Colors.white54),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(bottom: 28),
-            child: Text(
-              'Total session : $_totalSession',
-              style: const TextStyle(color: Colors.white54, fontSize: 14),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 84),
+              child: Text(
+                '${_tr('المجموع', 'Total session', 'Session total')} : $_totalSession',
+                style: _font(size: 14, weight: FontWeight.w500, color: Colors.white54),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
