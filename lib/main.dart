@@ -364,7 +364,7 @@ return prayerAndShortSurahs[idx];
 enum PrayerAlertMode { adhan, beep, mute }
 void main() async {
 WidgetsFlutterBinding.ensureInitialized();
-tz.initializeTimeZones();
+tz.initializeTimeZones(); try { final h = DateTime.now().timeZoneOffset.inHours; tz.setLocalLocation(tz.getLocation(h == 1 ? "Africa/Algiers" : h == 2 ? "Africa/Cairo" : h == 3 ? "Asia/Riyadh" : "UTC")); } catch (_) {}
 await NotificationService.init();
 final prefs = await SharedPreferences.getInstance();
 runApp(FalahApp(
