@@ -163,14 +163,8 @@ class CityLandmarkService {
     final client = HttpClient()..connectionTimeout = const Duration(seconds: 4);
     try {
       final uri = Uri.https('$wikiLang.wikipedia.org', '/w/api.php', {
-        'action': 'query',
-        'generator': 'search',
         'gsrsearch': query,
         'gsrlimit': '15',
-        'prop': 'pageimages',
-        'piprop': 'thumbnail',
-        'pithumbsize': '400',
-        'format': 'json',
       });
       final req = await client.getUrl(uri);
       req.headers.set('User-Agent', 'FalahPrayerApp/1.0');
@@ -501,9 +495,6 @@ static const Map<String, Map<String, String>> values = {
 'algeria': 'Algeria (Algiers)',
 'mezghena': 'Mezghena Adhan (Algiers)',
 'boulaidi': 'Sheikh El Boulaidi (1966)',
-'algeria': 'Algérie (Alger)',
-'mezghena': 'Adhan Mezghena (Alger)',
-'boulaidi': 'Cheikh El Boulaïdi (1966)',
 'iqama': 'Iqama',
 'testLock': 'Tester Adhan (5s)',
 'testLockHint': 'Verrouillez l’iPhone maintenant : Adhan dans 5s',
@@ -932,7 +923,6 @@ return params;
     try {
       await _watchChannel.invokeMethod('syncPrayers', {
         'city': _city, 'lang': widget.lang,
-        'lat': _coords.latitude, 'lon': _coords.longitude,
         'fajr': _fmt(_prayers!.fajr), 'sunrise': _fmt(_prayers!.sunrise),
         'dhuhr': _fmt(_prayers!.dhuhr), 'asr': _fmt(_prayers!.asr),
         'maghrib': _fmt(_prayers!.maghrib), 'isha': _fmt(_prayers!.isha),
@@ -1138,9 +1128,11 @@ color: Colors.white,
 borderRadius: BorderRadius.circular(18),
 ),
 child: CupertinoPicker(
-itemExtent: 38,
+itemExtent: 42,
+useMagnifier: true,
+magnification: 1.08,
 scrollController: FixedExtentScrollController(
-initialItem: muezzins.indexOf(_muezzin).clamp(0, 2),
+initialItem: muezzins.indexOf(_muezzin).clamp(0, muezzins.length - 1),
 ),
 onSelectedItemChanged: (idx) async {
 HapticFeedback.selectionClick();
