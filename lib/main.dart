@@ -638,6 +638,32 @@ fit: BoxFit.contain,
 ),
 ),
 const Spacer(),
+Column(
+mainAxisSize: MainAxisSize.min,
+children: [
+ClipRRect(
+borderRadius: BorderRadius.circular(18),
+child: Image.asset(
+'assets/icon/zellige_tlemcen.jpg',
+width: 145,
+height: 145,
+fit: BoxFit.cover,
+),
+),
+const SizedBox(height: 14),
+Text(
+'حيّاكم اللّه',
+textDirection: TextDirection.rtl,
+textAlign: TextAlign.center,
+style: GoogleFonts.reemKufi(
+fontSize: 22.0,
+fontWeight: FontWeight.w700,
+color: const Color(0xFF9E7B2F),
+),
+),
+],
+),
+const Spacer(),
 Directionality(
 textDirection: TextDirection.ltr,
 child: Text(
