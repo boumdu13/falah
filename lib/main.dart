@@ -1,3 +1,4 @@
+import 'adhkar_view.dart';
 import 'sunnah_and_theme.dart';
 import 'after_adhan_douaa.dart';
 import 'tasbih_view.dart';
@@ -1518,17 +1519,33 @@ final guide = !snap.hasData || aligned
 : AppStrings.t(lang, 'turnRight'));
 return Scaffold(
 backgroundColor: _isDark ? const Color(0xFF0B1614) : const Color(0xFFF6F1E7),
-floatingActionButton: FloatingActionButton.extended(
-  backgroundColor: const Color(0xFFD4AF37),
-  foregroundColor: Colors.black,
-  icon: const Icon(Icons.fingerprint),
-  label: Text(lang == 'ar' ? 'تسابيح' : 'Tasbih', style: lang == 'ar' ? GoogleFonts.reemKufi(fontWeight: FontWeight.bold) : const TextStyle(fontWeight: FontWeight.bold)),
-  onPressed: () {
-    QiblaHapticService.tasbihTap();
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => TasbihView(lang: lang)),
-    );
-  },
+floatingActionButton: Row(
+  mainAxisSize: MainAxisSize.min,
+  children: [
+    FloatingActionButton.extended(
+      heroTag: 'adhkar_fab',
+      backgroundColor: _isDark ? const Color(0xFF152925) : Colors.white,
+      foregroundColor: _isDark ? const Color(0xFFF3D58D) : const Color(0xFF1F4E42),
+      icon: const Icon(Icons.auto_stories_rounded, color: Color(0xFFD4AF37)),
+      label: Text(lang == 'ar' ? '\u0623\u0630\u0643\u0627\u0631' : 'Adhkar', style: lang == 'ar' ? GoogleFonts.reemKufi(fontWeight: FontWeight.bold) : const TextStyle(fontWeight: FontWeight.bold)),
+      onPressed: () {
+        HapticFeedback.selectionClick();
+        Navigator.of(context).push(MaterialPageRoute(builder: (_) => AdhkarView(lang: lang, isDark: _isDark)));
+      },
+    ),
+    const SizedBox(width: 10),
+    FloatingActionButton.extended(
+      heroTag: 'tasbih_fab',
+      backgroundColor: const Color(0xFFD4AF37),
+      foregroundColor: Colors.black,
+      icon: const Icon(Icons.fingerprint),
+      label: Text(lang == 'ar' ? '\u062a\u0633\u0627\u0628\u064a\u062d' : 'Tasbih', style: lang == 'ar' ? GoogleFonts.reemKufi(fontWeight: FontWeight.bold) : const TextStyle(fontWeight: FontWeight.bold)),
+      onPressed: () {
+        QiblaHapticService.tasbihTap();
+        Navigator.of(context).push(MaterialPageRoute(builder: (_) => TasbihView(lang: lang)));
+      },
+    ),
+  ],
 ),
 body: SingleChildScrollView(
 child: Column(
