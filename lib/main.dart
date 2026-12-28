@@ -461,6 +461,9 @@ static const Map<String, Map<String, String>> values = {
 'makkah': 'مكة المكرمة',
 'madinah': 'المدينة المنورة',
 'aqsa': 'المسجد الأقصى',
+'algeria': 'الجزائر (الجزائر العاصمة)',
+'mezghena': 'أذان مزغنة (الجزائر)',
+'boulaidi': 'الشيخ البولعيدي (1966)',
 'iqama': 'الإقامة',
 'testLock': 'اختبار الأذان (5 ثوانٍ)',
 'testLockHint': 'اقفل شاشة الآيفون الآن: سيؤذن بعد 5 ثوانٍ',
@@ -495,6 +498,12 @@ static const Map<String, Map<String, String>> values = {
 'makkah': 'La Mecque',
 'madinah': 'Médine',
 'aqsa': 'Al-Aqsa',
+'algeria': 'Algeria (Algiers)',
+'mezghena': 'Mezghena Adhan (Algiers)',
+'boulaidi': 'Sheikh El Boulaidi (1966)',
+'algeria': 'Algérie (Alger)',
+'mezghena': 'Adhan Mezghena (Alger)',
+'boulaidi': 'Cheikh El Boulaïdi (1966)',
 'iqama': 'Iqama',
 'testLock': 'Tester Adhan (5s)',
 'testLockHint': 'Verrouillez l’iPhone maintenant : Adhan dans 5s',
@@ -1081,7 +1090,7 @@ return 6371 * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a));
 }
 void _openSettingsWheelSheet() {
 final lang = widget.lang;
-final muezzins = ['aqsa', 'makkah', 'madinah'];
+final muezzins = ['aqsa', 'makkah', 'madinah', 'algeria', 'mezghena', 'boulaidi'];
 final iqamaChoices = [0, 5, 10, 15, 20, 25, 30];
 final iqPrayers = [
 Prayer.fajr,
