@@ -996,6 +996,7 @@ Future<void> _cyclePrayerMuezzin(Prayer pr) async {
     _prayerMuezzins[pr] = next;
     _muezzin = next;
   });
+  _previewMuezzin10s(next);
   final p = await SharedPreferences.getInstance();
   await p.setString('muezzin_${pr.name}', next);
   await _scheduleAll();
