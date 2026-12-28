@@ -17,6 +17,42 @@ import WatchConnectivity
     UNUserNotificationCenter.current().delegate = self
     GeneratedPluginRegistrant.register(with: self)
 
+        if let controller = window?.rootViewController as? FlutterViewController {
+            let hapticChannel = FlutterMethodChannel(name: "falah/haptics", binaryMessenger: controller.binaryMessenger)
+            hapticChannel.setMethodCallHandler { call, result in
+                if call.method == "qiblaLock" {
+                    let rigid = UIImpactFeedbackGenerator(style: .rigid)
+                    let heavy = UIImpactFeedbackGenerator(style: .heavy)
+                    rigid.prepare()
+                    heavy.prepare()
+                    rigid.impactOccurred(intensity: 0.9)
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) { heavy.impactOccurred(intensity: 1.0) }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.17) { rigid.impactOccurred(intensity: 1.0) }
+                    result(nil)
+                } else if call.method == "tasbihTap" {
+                    let medium = UIImpactFeedbackGenerator(style: .medium)
+                    medium.prepare()
+                    medium.impactOccurred(intensity: 0.75)
+                    result(nil)
+                } else if call.method == "tasbihMilestone" {
+                    let heavy = UIImpactFeedbackGenerator(style: .heavy)
+                    let rigid = UIImpactFeedbackGenerator(style: .rigid)
+                    heavy.prepare()
+                    rigid.prepare()
+                    heavy.impactOccurred(intensity: 1.0)
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.09) { rigid.impactOccurred(intensity: 1.0) }
+                    result(nil)
+                } else if call.method == "qiblaTick" {
+                    let light = UIImpactFeedbackGenerator(style: .light)
+                    light.impactOccurred(intensity: 0.55)
+                    result(nil)
+                } else {
+                    result(FlutterMethodNotImplemented)
+                }
+            }
+        }
+
+
     if WCSession.isSupported() {
       WCSession.default.delegate = self
       WCSession.default.activate()

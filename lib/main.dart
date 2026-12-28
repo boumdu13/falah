@@ -1,3 +1,5 @@
+import 'tasbih_view.dart';
+import 'qibla_haptic_service.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -1347,15 +1349,13 @@ double angle = 0;
 bool aligned = false;
 if (snap.hasData) {
 double norm = snap.data!.qiblah % 360;
+                double signedDiff = norm > 180 ? norm - 360 : norm;
+                QiblaHapticService.update(signedDiff);
 if (norm > 180) norm -= 360;
 if (norm < -180) norm += 360;
 angle = norm;
 aligned = norm.abs() <= 2.5;
-if (aligned && !_wasAligned) {
-HapticFeedback.heavyImpact();
-Future.delayed(
-const Duration(milliseconds: 140), HapticFeedback.mediumImpact);
-}
+
 _wasAligned = aligned;
 }
 final guide = !snap.hasData || aligned
@@ -1364,6 +1364,18 @@ final guide = !snap.hasData || aligned
 ? AppStrings.t(lang, 'turnLeft')
 : AppStrings.t(lang, 'turnRight'));
 return Scaffold(
+floatingActionButton: FloatingActionButton.extended(
+  backgroundColor: const Color(0xFFD4AF37),
+  foregroundColor: Colors.black,
+  icon: const Icon(Icons.fingerprint),
+  label: const Text("Tasbih", style: TextStyle(fontWeight: FontWeight.bold)),
+  onPressed: () {
+    QiblaHapticService.tasbihTap();
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const TasbihView()),
+    );
+  },
+),
 body: SingleChildScrollView(
 child: Column(
 children: [

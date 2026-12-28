@@ -1,9 +1,11 @@
+import WatchKit
 import SwiftUI
 import Combine
 
 struct WatchPrayersView: View {
     @ObservedObject var store: WatchPrayerStore
     @State private var now = Date()
+    @State private var tasbihCount = 0
     private let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     private var labels: [String] {
@@ -77,6 +79,7 @@ struct WatchPrayersView: View {
                                 .rotationEffect(.degrees(store.qiblaAngle))
                         }
                         Text(store.isAligned ? "✓ Qibla" : "\(Int(abs(store.qiblaAngle)))°")
+                        .onChange(of: store.qiblaAngle) { _, newAngle in QiblaHapticManager.shared.update(angleDifference: newAngle) }
                             .font(.system(size: 10, weight: .bold))
                             .foregroundColor(store.isAligned ? .green : gold)
                     }
@@ -96,6 +99,53 @@ struct WatchPrayersView: View {
                 prayerRow(labels[3], store.asr, isNext: next.index == 3)
                 prayerRow(labels[4], store.maghrib, isNext: next.index == 4)
                 prayerRow(labels[5], store.isha, isNext: next.index == 5)
+
+                HStack {
+                    Button {
+                        tasbihCount += 1
+                        if tasbihCount % 33 == 0 {
+                            WKInterfaceDevice.current().play(.success)
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
+                                WKInterfaceDevice.current().play(.directionUp)
+                            }
+                        } else {
+                            WKInterfaceDevice.current().play(.click)
+                        }
+                    } label: {
+                        HStack {
+                            Image(systemName: "hand.tap.fill")
+                                .foregroundColor(gold)
+                            Text("Tasbih")
+                                .font(.footnote.bold())
+                            Spacer()
+                            Text("\(tasbihCount)")
+                                .font(.headline.monospacedDigit().bold())
+                                .foregroundColor(gold)
+                        }
+                        .padding(.vertical, 6)
+                        .padding(.horizontal, 8)
+                    }
+                    .buttonStyle(.plain)
+
+                    if tasbihCount > 0 {
+                        Button {
+                            WKInterfaceDevice.current().play(.click)
+                            tasbihCount = 0
+                        } label: {
+                            Image(systemName: "arrow.counterclockwise")
+                                .font(.caption.bold())
+                                .foregroundColor(.secondary)
+                                .padding(6)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .background(gold.opacity(0.18))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 10)
+                        .stroke(gold.opacity(0.5), lineWidth: 1)
+                )
+                .cornerRadius(10)
             }
             .padding(.horizontal, 6)
         }

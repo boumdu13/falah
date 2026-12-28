@@ -21,7 +21,8 @@
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
 		9A66AEBDB4804836936CE749 /* FalahWatchWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 406D1B4D69934FA798323D39 /* FalahWatchWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		9E32024E88F74A3F8519DEB3 /* WatchViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FA2480D22F9486498D74642 /* WatchViews.swift */; };
+		9E32024E88F74A3F8519DEB3 AAAAA34FF3314D7395CCC968 /* QiblaHapticManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = D16710A0EE9849C791371D59 /* QiblaHapticManager.swift */; };
+		/* WatchViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FA2480D22F9486498D74642 /* WatchViews.swift */; };
 		A922910AB43A408A78F691A7 /* falah_makkah.caf in Resources */ = {isa = PBXBuildFile; fileRef = 91C4759D5F742AB108E18FEE /* falah_makkah.caf */; };
 		B652F4AFDBC4B39084EACF28 /* Pods_RunnerTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 881C3BE7B6783BA43C3A2374 /* Pods_RunnerTests.framework */; };
 		B7D4BDB9C04E48D79704AA5C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C305883A3EC54E7986148B69 /* Assets.xcassets */; };
@@ -85,7 +86,8 @@
 		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
 		3D7C37D93D7B4BA0A011C8D7 /* FalahWatchWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FalahWatchWidget.swift; sourceTree = "<group>"; };
 		406D1B4D69934FA798323D39 /* FalahWatchWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FalahWatchWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
-		4FA2480D22F9486498D74642 /* WatchViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchViews.swift; sourceTree = "<group>"; };
+		4FA2480D22F9486498D74642 D16710A0EE9849C791371D59 /* QiblaHapticManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QiblaHapticManager.swift; sourceTree = "<group>"; };
+		/* WatchViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchViews.swift; sourceTree = "<group>"; };
 		715209D1FD1044808FA250BF /* FalahWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FalahWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
@@ -239,6 +241,7 @@
 				D1716A1620B249C8A21C78ED /* FalahWatchApp.swift */,
 				BAFB30D89AF8464AA6224269 /* WatchPrayerStore.swift */,
 				4FA2480D22F9486498D74642 /* WatchViews.swift */,
+				D16710A0EE9849C791371D59 /* QiblaHapticManager.swift */,
 				BAFC80CF0BEB4E46AB2022C2 /* Info.plist */,
 				C305883A3EC54E7986148B69 /* Assets.xcassets */,
 			);
@@ -533,6 +536,7 @@
 				51A5228B3B4A4853B16AE561 /* FalahWatchApp.swift in Sources */,
 				81FE214D1DA545E891144E9D /* WatchPrayerStore.swift in Sources */,
 				9E32024E88F74A3F8519DEB3 /* WatchViews.swift in Sources */,
+				AAAAA34FF3314D7395CCC968 /* QiblaHapticManager.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
