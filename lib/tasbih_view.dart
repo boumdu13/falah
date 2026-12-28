@@ -139,7 +139,7 @@ class _TasbihViewState extends State<TasbihView> {
                         color: const Color(0xFF162A2F),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFFD4AF37).withOpacity(0.18),
+                            color: const Color(0xFFD4AF37).withValues(alpha: 0.18),
                             blurRadius: 24,
                             spreadRadius: 2,
                           ),

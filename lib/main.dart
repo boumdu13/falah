@@ -700,7 +700,6 @@ String _calcMethod = 'algeria';
 bool _iqamaEnabled = true;
 bool _showExtraTimes = true;
 bool _isPlaying = false;
-bool _wasAligned = false;
 bool _isLocating = false;
 int _ayahOffset = math.Random().nextInt(10000);
 PrayerTimes? _prayers;
@@ -1356,7 +1355,6 @@ if (norm < -180) norm += 360;
 angle = norm;
 aligned = norm.abs() <= 2.5;
 
-_wasAligned = aligned;
 }
 final guide = !snap.hasData || aligned
 ? AppStrings.t(lang, 'facingQibla')
