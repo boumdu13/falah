@@ -591,26 +591,26 @@ if (mounted) setState(() => _showSplash = false);
 Future<void> _setLang(String v) async {
 setState(() => _lang = v);
 final p = await SharedPreferences.getInstance();
-if (!(p.getBool('prefs_v12_aqsa_default') ?? false)) {
+if (!(p.getBool('prefs_v12_aqsa_default_v2') ?? false)) {
   for (final pr in Prayer.values) {
     await p.setString('prayer_muezzin_\${pr.name}', 'aqsa');
   }
   await p.setString('selected_muezzin', 'aqsa');
-  await p.setBool('prefs_v12_aqsa_default', true);
+  await p.setBool('prefs_v12_aqsa_default_v2', true);
 }
-if (!(p.getBool('prefs_v12_aqsa_default') ?? false)) {
+if (!(p.getBool('prefs_v12_aqsa_default_v2') ?? false)) {
   for (final pr in Prayer.values) {
     await p.setString('prayer_muezzin_\${pr.name}', 'aqsa');
   }
   await p.setString('selected_muezzin', 'aqsa');
-  await p.setBool('prefs_v12_aqsa_default', true);
+  await p.setBool('prefs_v12_aqsa_default_v2', true);
 }
-if (!(p.getBool('prefs_v12_aqsa_default') ?? false)) {
+if (!(p.getBool('prefs_v12_aqsa_default_v2') ?? false)) {
   for (final pr in Prayer.values) {
     await p.setString('prayer_muezzin_\${pr.name}', 'aqsa');
   }
   await p.setString('selected_muezzin', 'aqsa');
-  await p.setBool('prefs_v12_aqsa_default', true);
+  await p.setBool('prefs_v12_aqsa_default_v2', true);
 }
 await p.setString('app_lang', v);
 }
@@ -1558,38 +1558,6 @@ backgroundColor: _isDark ? const Color(0xFF0B1614) : const Color(0xFFF6F1E7),
 floatingActionButton: Row(
   mainAxisSize: MainAxisSize.min,
   children: [
-    FloatingActionButton.small(
-      heroTag: "test_adhan_fab",
-      backgroundColor: Colors.redAccent,
-      foregroundColor: Colors.white,
-      tooltip: "Test Adhan 5s",
-      onPressed: () async {
-        try {
-          HapticFeedback.mediumImpact();
-          final nextP = _nextTarget().key;
-          const pMode = PrayerAlertMode.adhan;
-          final pMuez = _muezzin;
-          final res = await _audioChannel.invokeMethod("scheduleNativeAdhan", {
-            "id": "falah_test_5s",
-            "title": "Falah • Adhan",
-            "body": "Test Adhan (5s)",
-            "seconds": 5.0,
-            "muezzin": pMuez,
-          });
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text("Lock iPhone now! (\$res)"), duration: const Duration(seconds: 5)),
-            );
-          }
-        } catch (e) {
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Erreur: $e")));
-          }
-        }
-      },
-      child: const Icon(Icons.notifications_active, size: 20),
-    ),
-    const SizedBox(width: 8),
     FloatingActionButton.extended(
       heroTag: 'adhkar_fab',
       backgroundColor: _isDark ? const Color(0xFF152925) : Colors.white,

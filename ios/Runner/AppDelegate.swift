@@ -80,6 +80,23 @@ import WatchConnectivity
         }
       }
 
+      func ensureSoundsInstalled(registrar: FlutterPluginRegistrar) {
+      let fm = FileManager.default
+      guard let libDir = fm.urls(for: .libraryDirectory, in: .userDomainMask).first else { return }
+      let soundsDir = libDir.appendingPathComponent("Sounds", isDirectory: true)
+      try? fm.createDirectory(at: soundsDir, withIntermediateDirectories: true)
+      let ids = ["aqsa", "makkah", "madinah", "algeria", "algerie2", "algerie3", "mezghena", "boulaidi", "reunion", "omarhisham", "alimala"]
+      for m in ids {
+        let key = registrar.lookupKey(forAsset: "assets/audio/falah_\(m).caf")
+        if let srcUrl = Bundle.main.url(forResource: key, withExtension: nil) {
+          let dstUrl = soundsDir.appendingPathComponent("falah_\(m).caf")
+          if fm.fileExists(atPath: dstUrl.path) { try? fm.removeItem(at: dstUrl) }
+          try? fm.copyItem(at: srcUrl, to: dstUrl)
+        }
+      }
+    }
+
+      ensureSoundsInstalled(registrar: registrar)
       let aChannel = FlutterMethodChannel(name: "com.falah/audio", binaryMessenger: messenger)
       self.audioChannel = aChannel
       aChannel.setMethodCallHandler { [weak self] call, result in
@@ -124,35 +141,54 @@ import WatchConnectivity
           let id = (args["id"] as? String) ?? "falah_test_5s"
           self.audioPlayer?.stop()
           try? AVAudioSession.sharedInstance().setActive(false)
-          let cafName = "falah_\(muezzin).caf"
-          guard Bundle.main.url(forResource: "falah_\(muezzin)", withExtension: "caf") != nil else {
-            result("MISSING_CAF: \(cafName)")
+          ensureSoundsInstalled(registrar: registrar)
+          let fm = FileManager.default
+          let soundsDir = fm.urls(for: .libraryDirectory, in: .userDomainMask).first!.appendingPathComponent("Sounds", isDirectory: true)
+          let validMuezzin = fm.fileExists(atPath: soundsDir.appendingPathComponent("falah_\(muezzin).caf").path) ? muezzin : "aqsa"
+          let cafName = "falah_\(validMuezzin).caf"
+          let cafFileUrl = soundsDir.appendingPathComponent(cafName)
+          guard fm.fileExists(atPath: cafFileUrl.path) else {
+            result("MISSING_IN_LIB_SOUNDS: \(cafName)")
             return
+          }
+          var bgTask: UIBackgroundTaskIdentifier = .invalid
+          bgTask = UIApplication.shared.beginBackgroundTask(withName: "FalahTestAdhan") {
+            UIApplication.shared.endBackgroundTask(bgTask)
+            bgTask = .invalid
           }
           let center = UNUserNotificationCenter.current()
           center.requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
-            center.getNotificationSettings { settings in
-              if settings.soundSetting != .enabled {
-                DispatchQueue.main.async { result("IOS_SOUND_DISABLED_IN_SETTINGS") }
-                return
+            let content = UNMutableNotificationContent()
+            content.title = title
+            content.body = body
+            content.sound = UNNotificationSound(named: UNNotificationSoundName(rawValue: cafName))
+            if #available(iOS 15.0, *) {
+              content.interruptionLevel = .timeSensitive
+            }
+            let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1.0, delay), repeats: false)
+            let req = UNNotificationRequest(identifier: id, content: content, trigger: trigger)
+            center.removePendingNotificationRequests(withIdentifiers: [id])
+            center.add(req) { err in
+              DispatchQueue.main.asyncAfter(deadline: .now() + max(1.0, delay)) {
+                if let url = Bundle.main.url(forResource: "falah_\(muezzin)", withExtension: "caf") {
+                  let session = AVAudioSession.sharedInstance()
+                  try? session.setCategory(.playback, mode: .default, options: [])
+                  try? session.setActive(true)
+                  self.audioPlayer?.stop()
+                  self.audioPlayer = try? AVAudioPlayer(contentsOf: url)
+                  self.audioPlayer?.volume = 1.0
+                  self.audioPlayer?.play()
+                }
+                if bgTask != .invalid {
+                  UIApplication.shared.endBackgroundTask(bgTask)
+                  bgTask = .invalid
+                }
               }
-              let content = UNMutableNotificationContent()
-              content.title = title
-              content.body = body
-              content.sound = UNNotificationSound(named: UNNotificationSoundName(rawValue: cafName))
-              if #available(iOS 15.0, *) {
-                content.interruptionLevel = .timeSensitive
-              }
-              let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1.0, delay), repeats: false)
-              let req = UNNotificationRequest(identifier: id, content: content, trigger: trigger)
-              center.removePendingNotificationRequests(withIdentifiers: [id])
-              center.add(req) { err in
-                DispatchQueue.main.async {
-                  if let err = err {
-                    result("ADD_ERR: \(err.localizedDescription)")
-                  } else {
-                    result("SCHEDULED_OK: \(cafName)")
-                  }
+              DispatchQueue.main.async {
+                if let err = err {
+                  result("ADD_ERR: \(err.localizedDescription)")
+                } else {
+                  result("OK: \(cafName) (granted=\(granted))")
                 }
               }
             }
