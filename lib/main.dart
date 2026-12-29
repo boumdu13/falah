@@ -456,14 +456,14 @@ static const Map<String, Map<String, String>> values = {
 'methodAlgeria': 'وزارة الشؤون الدينية والأوقاف (الجزائر)',
 'methodMwl': 'رابطة العالم الإسلامي (MWL)',
 'modeAdhan': 'الأذان',
+'aqsa': 'المسجد الأقصى',
 'makkah': 'مكة المكرمة',
 'madinah': 'المدينة المنورة',
-'aqsa': 'المسجد الأقصى',
 'algeria': 'الجزائر (الجزائر العاصمة)',
-'mezghena': 'أذان مزغنة (الجزائر)',
-'boulaidi': 'الشيخ البولعيدي (1966)',
 'algerie2': 'الجزائر 2',
 'algerie3': 'الجزائر 3',
+'mezghena': 'أذان مزغنة (الجزائر)',
+'boulaidi': 'الشيخ البولعيدي (1966)',
 'reunion': 'جزيرة لا ريونيون',
 'omarhisham': 'عمر هشام العربي',
 'alimala': 'علي ملا (الحرم المكي)',
@@ -498,17 +498,17 @@ static const Map<String, Map<String, String>> values = {
 'methodAlgeria': 'Ministère des Affaires religieuses (Algérie)',
 'methodMwl': 'Ligue Islamique Mondiale (MWL)',
 'modeAdhan': 'Muezzin & Adhan',
+'aqsa': 'Mosquée Al-Aqsa',
 'makkah': 'La Mecque',
 'madinah': 'Médine',
-'aqsa': 'Al-Aqsa',
-'algeria': 'Algeria (Algiers)',
-'mezghena': 'Mezghena Adhan (Algiers)',
-'boulaidi': 'Sheikh El Boulaidi (1966)',
-'algerie2': 'Algeria 2',
-'algerie3': 'Algeria 3',
+'algeria': 'Algérie (Alger)',
+'algerie2': 'Algérie 2',
+'algerie3': 'Algérie 3',
+'mezghena': 'Adhan Mezghena (Alger)',
+'boulaidi': 'Cheikh El Boulaidi (1966)',
 'reunion': 'La Réunion',
 'omarhisham': 'Omar Hisham Al Arabi',
-'alimala': 'Ali Mulla (Makkah)',
+'alimala': 'Ali Mulla (La Mecque)',
 'iqama': 'Iqama',
 'testLock': 'Tester Adhan (5s)',
 'testLockHint': 'Verrouillez l’iPhone maintenant : Adhan dans 5s',
@@ -540,9 +540,17 @@ static const Map<String, Map<String, String>> values = {
 'methodAlgeria': 'Ministry of Religious Affairs (Algeria)',
 'methodMwl': 'Muslim World League (MWL)',
 'modeAdhan': 'Muezzin & Adhan',
+'aqsa': 'Al-Aqsa Mosque',
 'makkah': 'Makkah',
 'madinah': 'Madinah',
-'aqsa': 'Al-Aqsa',
+'algeria': 'Algeria (Algiers)',
+'algerie2': 'Algeria 2',
+'algerie3': 'Algeria 3',
+'mezghena': 'Mezghena Adhan (Algiers)',
+'boulaidi': 'Sheikh El Boulaidi (1966)',
+'reunion': 'La Réunion',
+'omarhisham': 'Omar Hisham Al Arabi',
+'alimala': 'Ali Mulla (Makkah)',
 'iqama': 'Iqama',
 'testLock': 'Test Adhan (5s)',
 'testLockHint': 'Lock your iPhone now: Adhan in 5s',
@@ -784,9 +792,7 @@ Prayer.asr: 'aqsa',
 Prayer.maghrib: 'aqsa',
 Prayer.isha: 'aqsa',
 };
-static const List<String> _allMuezzinIds = [
-  'aqsa', 'makkah', 'madinah', 'algeria', 'algerie2', 'algerie3', 'mezghena', 'boulaidi', 'reunion', 'omarhisham', 'alimala', 'alimala', 'alimala', 'alimala'
-];
+static const List<String> _allMuezzinIds = ['aqsa', 'makkah', 'madinah', 'algeria', 'algerie2', 'algerie3', 'mezghena', 'boulaidi', 'reunion', 'omarhisham', 'alimala'];
 final Map<Prayer, int> _iqamaMins = {
 Prayer.fajr: 20,
 Prayer.dhuhr: 15,
@@ -1563,17 +1569,16 @@ floatingActionButton: Row(
           final nextP = _nextTarget().key;
           const pMode = PrayerAlertMode.adhan;
           final pMuez = _muezzin;
-          await NotificationService.schedule(
-            id: 9999,
-            title: "Falah • Test",
-            body: "Notification test (5s)",
-            when: DateTime.now().add(const Duration(seconds: 5)),
-            mode: pMode,
-            muezzinId: pMuez,
-          );
+          final res = await _audioChannel.invokeMethod("scheduleNativeAdhan", {
+            "id": "falah_test_5s",
+            "title": "Falah • Adhan",
+            "body": "Test Adhan (5s)",
+            "seconds": 5.0,
+            "muezzin": pMuez,
+          });
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text("Verrouillez l'iPhone : notification dans 5s !"), duration: Duration(seconds: 4)),
+              SnackBar(content: Text("Lock iPhone now! (\$res)"), duration: const Duration(seconds: 5)),
             );
           }
         } catch (e) {

@@ -113,7 +113,50 @@ import WatchConnectivity
           }
         } else if call.method == "stopMuezzin" {
           self.audioPlayer?.stop()
+          try? AVAudioSession.sharedInstance().setActive(false)
           result("OK")
+        } else if call.method == "scheduleNativeAdhan",
+                  let args = call.arguments as? [String: Any],
+                  let muezzin = args["muezzin"] as? String {
+          let delay = (args["seconds"] as? Double) ?? 5.0
+          let title = (args["title"] as? String) ?? "Falah"
+          let body = (args["body"] as? String) ?? "Adhan"
+          let id = (args["id"] as? String) ?? "falah_test_5s"
+          self.audioPlayer?.stop()
+          try? AVAudioSession.sharedInstance().setActive(false)
+          let cafName = "falah_\(muezzin).caf"
+          guard Bundle.main.url(forResource: "falah_\(muezzin)", withExtension: "caf") != nil else {
+            result("MISSING_CAF: \(cafName)")
+            return
+          }
+          let center = UNUserNotificationCenter.current()
+          center.requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
+            center.getNotificationSettings { settings in
+              if settings.soundSetting != .enabled {
+                DispatchQueue.main.async { result("IOS_SOUND_DISABLED_IN_SETTINGS") }
+                return
+              }
+              let content = UNMutableNotificationContent()
+              content.title = title
+              content.body = body
+              content.sound = UNNotificationSound(named: UNNotificationSoundName(rawValue: cafName))
+              if #available(iOS 15.0, *) {
+                content.interruptionLevel = .timeSensitive
+              }
+              let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1.0, delay), repeats: false)
+              let req = UNNotificationRequest(identifier: id, content: content, trigger: trigger)
+              center.removePendingNotificationRequests(withIdentifiers: [id])
+              center.add(req) { err in
+                DispatchQueue.main.async {
+                  if let err = err {
+                    result("ADD_ERR: \(err.localizedDescription)")
+                  } else {
+                    result("SCHEDULED_OK: \(cafName)")
+                  }
+                }
+              }
+            }
+          }
         } else {
           result(FlutterMethodNotImplemented)
         }

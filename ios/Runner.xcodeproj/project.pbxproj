@@ -12,30 +12,30 @@
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
+		3EB103FB00C8AC93B79EA025 /* falah_aqsa.caf in Resources */ = {isa = PBXBuildFile; fileRef = AD1C3753CAF895001C6F0C9A /* falah_aqsa.caf */; };
 		4D0C170124E7411288C09354 /* FalahWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 715209D1FD1044808FA250BF /* FalahWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		51A5228B3B4A4853B16AE561 /* FalahWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1716A1620B249C8A21C78ED /* FalahWatchApp.swift */; };
-		67FA12BF359D76B782C17A5F /* falah_omarhisham.caf in Resources */ = {isa = PBXBuildFile; fileRef = 0C59ABFCB1544A52EAFE460B /* falah_omarhisham.caf */; };
-		6900ED20DA3F2B1B1B904B6C /* falah_reunion.caf in Resources */ = {isa = PBXBuildFile; fileRef = DA6E23973F971B4BA9A17CD6 /* falah_reunion.caf */; };
+		5CA8B9657814BBA65A7A5054 /* falah_algeria.caf in Resources */ = {isa = PBXBuildFile; fileRef = FBE54398D31921BEB5DFCBEA /* falah_algeria.caf */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		77CDBD2B796DD958CB0BA6FA /* Pods_Runner.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B1337341A4EA157CC7AD175A /* Pods_Runner.framework */; };
 		7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */; };
 		81FE214D1DA545E891144E9D /* WatchPrayerStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAFB30D89AF8464AA6224269 /* WatchPrayerStore.swift */; };
+		82EDCCACD84E8E5A91E302DF /* falah_algerie2.caf in Resources */ = {isa = PBXBuildFile; fileRef = F1FCECB6FF00A5063154BF1C /* falah_algerie2.caf */; };
+		885F3858AA8F592D8C15C7B4 /* falah_madinah.caf in Resources */ = {isa = PBXBuildFile; fileRef = B0C6E180E40AFF231DBCB0D2 /* falah_madinah.caf */; };
+		8EA5BD7D3EF49281673B147F /* falah_reunion.caf in Resources */ = {isa = PBXBuildFile; fileRef = 5043895E78DCA5AC4EB61BE5 /* falah_reunion.caf */; };
+		90EE175C5BDBC5B851A1FD12 /* falah_mezghena.caf in Resources */ = {isa = PBXBuildFile; fileRef = 904B56BD75B5D16A19B411DF /* falah_mezghena.caf */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
-		98356E5A2F17EA4637CCB4F9 /* falah_algeria.caf in Resources */ = {isa = PBXBuildFile; fileRef = E3FD9F1946A1EDF212ED89D3 /* falah_algeria.caf */; };
 		9A66AEBDB4804836936CE749 /* FalahWatchWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 406D1B4D69934FA798323D39 /* FalahWatchWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		9B1B1C6C348395CEEC4A3049 /* falah_mezghena.caf in Resources */ = {isa = PBXBuildFile; fileRef = CBC6354E1917085A2C684DF0 /* falah_mezghena.caf */; };
 		9E32024E88F74A3F8519DEB3 /* WatchViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FA2480D22F9486498D74642 /* WatchViews.swift */; };
-		A922910AB43A408A78F691A7 /* falah_makkah.caf in Resources */ = {isa = PBXBuildFile; fileRef = 91C4759D5F742AB108E18FEE /* falah_makkah.caf */; };
-		B302B0973C5BB7A0E9A8BEC5 /* falah_boulaidi.caf in Resources */ = {isa = PBXBuildFile; fileRef = C01721AF694ADB74C884D7B1 /* falah_boulaidi.caf */; };
 		B652F4AFDBC4B39084EACF28 /* Pods_RunnerTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 881C3BE7B6783BA43C3A2374 /* Pods_RunnerTests.framework */; };
+		B693F613BD4C137FFF6C4AAC /* falah_algerie3.caf in Resources */ = {isa = PBXBuildFile; fileRef = 667585C20BFC3E6D4E3496DC /* falah_algerie3.caf */; };
 		B7D4BDB9C04E48D79704AA5C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C305883A3EC54E7986148B69 /* Assets.xcassets */; };
-		CBB66F3C9B6F63A4EA2CA2D1 /* falah_aqsa.caf in Resources */ = {isa = PBXBuildFile; fileRef = 83D1ADCCC632CA3F3C099EF8 /* falah_aqsa.caf */; };
-		D699564E36F6B0779F6A27CE /* falah_madinah.caf in Resources */ = {isa = PBXBuildFile; fileRef = C367EC4C79DD31044C3F17B2 /* falah_madinah.caf */; };
-		ED59BB6EE37F5A699568AC00 /* falah_algerie2.caf in Resources */ = {isa = PBXBuildFile; fileRef = 84137D0BB1154F6557C0B85F /* falah_algerie2.caf */; };
-		FD093C23280F28483D93613B /* falah_algerie3.caf in Resources */ = {isa = PBXBuildFile; fileRef = 9659744C8420CA59F9C6530A /* falah_algerie3.caf */; };
-		FEE83072E4FF9CDE98BAF815 /* falah_alimala.caf in Resources */ = {isa = PBXBuildFile; fileRef = 572A2A4BFF0F825F5B81060B /* falah_alimala.caf */; };
+		D3893E0ACC84F3BC0C88E410 /* falah_makkah.caf in Resources */ = {isa = PBXBuildFile; fileRef = D25D5B351E40BB6935356285 /* falah_makkah.caf */; };
+		E536374D6B6E37FC15CC5EFF /* falah_boulaidi.caf in Resources */ = {isa = PBXBuildFile; fileRef = A4DDD9814716786A02354315 /* falah_boulaidi.caf */; };
+		E581D841387D36E11A85A9A7 /* falah_alimala.caf in Resources */ = {isa = PBXBuildFile; fileRef = E19BC4D5433841B4D8CC1B3A /* falah_alimala.caf */; };
+		F0FE8AF0BA2F80E458E51C72 /* falah_omarhisham.caf in Resources */ = {isa = PBXBuildFile; fileRef = B8F94A77C3784402C2925512 /* falah_omarhisham.caf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -84,7 +84,6 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		0C59ABFCB1544A52EAFE460B /* falah_omarhisham.caf */ = {isa = PBXFileReference; includeInIndex = 1; path = falah_omarhisham.caf; sourceTree = "<group>"; };
 		1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GeneratedPluginRegistrant.h; sourceTree = "<group>"; };
 		1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneratedPluginRegistrant.m; sourceTree = "<group>"; };
 		191AF9F5C9D99FF15B301DB0 /* Pods-RunnerTests.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.profile.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.profile.xcconfig"; sourceTree = "<group>"; };
@@ -96,19 +95,17 @@
 		3D7C37D93D7B4BA0A011C8D7 /* FalahWatchWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FalahWatchWidget.swift; sourceTree = "<group>"; };
 		406D1B4D69934FA798323D39 /* FalahWatchWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FalahWatchWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		4FA2480D22F9486498D74642 /* WatchViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchViews.swift; sourceTree = "<group>"; };
-		572A2A4BFF0F825F5B81060B /* falah_alimala.caf */ = {isa = PBXFileReference; includeInIndex = 1; path = falah_alimala.caf; sourceTree = "<group>"; };
+		5043895E78DCA5AC4EB61BE5 /* falah_reunion.caf */ = {isa = PBXFileReference; includeInIndex = 1; path = falah_reunion.caf; sourceTree = "<group>"; };
+		667585C20BFC3E6D4E3496DC /* falah_algerie3.caf */ = {isa = PBXFileReference; includeInIndex = 1; path = falah_algerie3.caf; sourceTree = "<group>"; };
 		715209D1FD1044808FA250BF /* FalahWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FalahWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
 		7C4A21D72C747436FF84EF30 /* Pods-Runner.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"; sourceTree = "<group>"; };
-		83D1ADCCC632CA3F3C099EF8 /* falah_aqsa.caf */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = file; path = falah_aqsa.caf; sourceTree = "<group>"; };
-		84137D0BB1154F6557C0B85F /* falah_algerie2.caf */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = file; path = falah_algerie2.caf; sourceTree = "<group>"; };
 		881C3BE7B6783BA43C3A2374 /* Pods_RunnerTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_RunnerTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		91C4759D5F742AB108E18FEE /* falah_makkah.caf */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = file; path = falah_makkah.caf; sourceTree = "<group>"; };
+		904B56BD75B5D16A19B411DF /* falah_mezghena.caf */ = {isa = PBXFileReference; includeInIndex = 1; path = falah_mezghena.caf; sourceTree = "<group>"; };
 		928FFA7D9589C6B23C089AD5 /* Pods-Runner.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile.xcconfig"; sourceTree = "<group>"; };
-		9659744C8420CA59F9C6530A /* falah_algerie3.caf */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = file; path = falah_algerie3.caf; sourceTree = "<group>"; };
 		9740EEB21CF90195004384FC /* Debug.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Debug.xcconfig; path = Flutter/Debug.xcconfig; sourceTree = "<group>"; };
 		9740EEB31CF90195004384FC /* Generated.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Generated.xcconfig; path = Flutter/Generated.xcconfig; sourceTree = "<group>"; };
 		97C146EE1CF9000F007C117D /* Runner.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Runner.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -116,19 +113,22 @@
 		97C146FD1CF9000F007C117D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		97C147001CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A4DDD9814716786A02354315 /* falah_boulaidi.caf */ = {isa = PBXFileReference; includeInIndex = 1; path = falah_boulaidi.caf; sourceTree = "<group>"; };
+		AD1C3753CAF895001C6F0C9A /* falah_aqsa.caf */ = {isa = PBXFileReference; includeInIndex = 1; path = falah_aqsa.caf; sourceTree = "<group>"; };
+		B0C6E180E40AFF231DBCB0D2 /* falah_madinah.caf */ = {isa = PBXFileReference; includeInIndex = 1; path = falah_madinah.caf; sourceTree = "<group>"; };
 		B1337341A4EA157CC7AD175A /* Pods_Runner.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Runner.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		B47B5EEE47C91182E3806FCF /* Pods-Runner.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.release.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.release.xcconfig"; sourceTree = "<group>"; };
+		B8F94A77C3784402C2925512 /* falah_omarhisham.caf */ = {isa = PBXFileReference; includeInIndex = 1; path = falah_omarhisham.caf; sourceTree = "<group>"; };
 		BAFB30D89AF8464AA6224269 /* WatchPrayerStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchPrayerStore.swift; sourceTree = "<group>"; };
 		BAFC80CF0BEB4E46AB2022C2 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		C01721AF694ADB74C884D7B1 /* falah_boulaidi.caf */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = file; path = falah_boulaidi.caf; sourceTree = "<group>"; };
 		C29CEB24DFB041ECA52FD6E0 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		C305883A3EC54E7986148B69 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		C367EC4C79DD31044C3F17B2 /* falah_madinah.caf */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = file; path = falah_madinah.caf; sourceTree = "<group>"; };
-		CBC6354E1917085A2C684DF0 /* falah_mezghena.caf */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = file; path = falah_mezghena.caf; sourceTree = "<group>"; };
 		D1716A1620B249C8A21C78ED /* FalahWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FalahWatchApp.swift; sourceTree = "<group>"; };
-		DA6E23973F971B4BA9A17CD6 /* falah_reunion.caf */ = {isa = PBXFileReference; includeInIndex = 1; path = falah_reunion.caf; sourceTree = "<group>"; };
+		D25D5B351E40BB6935356285 /* falah_makkah.caf */ = {isa = PBXFileReference; includeInIndex = 1; path = falah_makkah.caf; sourceTree = "<group>"; };
+		E19BC4D5433841B4D8CC1B3A /* falah_alimala.caf */ = {isa = PBXFileReference; includeInIndex = 1; path = falah_alimala.caf; sourceTree = "<group>"; };
 		E2AB4CC74D99D667391D8A52 /* QiblaHapticManager.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = QiblaHapticManager.swift; sourceTree = "<group>"; };
-		E3FD9F1946A1EDF212ED89D3 /* falah_algeria.caf */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = file; path = falah_algeria.caf; sourceTree = "<group>"; };
+		F1FCECB6FF00A5063154BF1C /* falah_algerie2.caf */ = {isa = PBXFileReference; includeInIndex = 1; path = falah_algerie2.caf; sourceTree = "<group>"; };
+		FBE54398D31921BEB5DFCBEA /* falah_algeria.caf */ = {isa = PBXFileReference; includeInIndex = 1; path = falah_algeria.caf; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -234,17 +234,17 @@
 				74858FAE1ED2DC5600515810 /* AppDelegate.swift */,
 				7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
-				83D1ADCCC632CA3F3C099EF8 /* falah_aqsa.caf */,
-				91C4759D5F742AB108E18FEE /* falah_makkah.caf */,
-				C367EC4C79DD31044C3F17B2 /* falah_madinah.caf */,
-				E3FD9F1946A1EDF212ED89D3 /* falah_algeria.caf */,
-				CBC6354E1917085A2C684DF0 /* falah_mezghena.caf */,
-				C01721AF694ADB74C884D7B1 /* falah_boulaidi.caf */,
-				84137D0BB1154F6557C0B85F /* falah_algerie2.caf */,
-				9659744C8420CA59F9C6530A /* falah_algerie3.caf */,
-				DA6E23973F971B4BA9A17CD6 /* falah_reunion.caf */,
-				0C59ABFCB1544A52EAFE460B /* falah_omarhisham.caf */,
-				572A2A4BFF0F825F5B81060B /* falah_alimala.caf */,
+				FBE54398D31921BEB5DFCBEA /* falah_algeria.caf */,
+				F1FCECB6FF00A5063154BF1C /* falah_algerie2.caf */,
+				667585C20BFC3E6D4E3496DC /* falah_algerie3.caf */,
+				E19BC4D5433841B4D8CC1B3A /* falah_alimala.caf */,
+				AD1C3753CAF895001C6F0C9A /* falah_aqsa.caf */,
+				A4DDD9814716786A02354315 /* falah_boulaidi.caf */,
+				B0C6E180E40AFF231DBCB0D2 /* falah_madinah.caf */,
+				D25D5B351E40BB6935356285 /* falah_makkah.caf */,
+				904B56BD75B5D16A19B411DF /* falah_mezghena.caf */,
+				B8F94A77C3784402C2925512 /* falah_omarhisham.caf */,
+				5043895E78DCA5AC4EB61BE5 /* falah_reunion.caf */,
 			);
 			path = Runner;
 			sourceTree = "<group>";
@@ -406,11 +406,17 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				ED59BB6EE37F5A699568AC00 /* falah_algerie2.caf in Resources */,
-				FD093C23280F28483D93613B /* falah_algerie3.caf in Resources */,
-				6900ED20DA3F2B1B1B904B6C /* falah_reunion.caf in Resources */,
-				67FA12BF359D76B782C17A5F /* falah_omarhisham.caf in Resources */,
-				FEE83072E4FF9CDE98BAF815 /* falah_alimala.caf in Resources */,
+				5CA8B9657814BBA65A7A5054 /* falah_algeria.caf in Resources */,
+				82EDCCACD84E8E5A91E302DF /* falah_algerie2.caf in Resources */,
+				B693F613BD4C137FFF6C4AAC /* falah_algerie3.caf in Resources */,
+				E581D841387D36E11A85A9A7 /* falah_alimala.caf in Resources */,
+				3EB103FB00C8AC93B79EA025 /* falah_aqsa.caf in Resources */,
+				E536374D6B6E37FC15CC5EFF /* falah_boulaidi.caf in Resources */,
+				885F3858AA8F592D8C15C7B4 /* falah_madinah.caf in Resources */,
+				D3893E0ACC84F3BC0C88E410 /* falah_makkah.caf in Resources */,
+				90EE175C5BDBC5B851A1FD12 /* falah_mezghena.caf in Resources */,
+				F0FE8AF0BA2F80E458E51C72 /* falah_omarhisham.caf in Resources */,
+				8EA5BD7D3EF49281673B147F /* falah_reunion.caf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -429,12 +435,6 @@
 				3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */,
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
-				CBB66F3C9B6F63A4EA2CA2D1 /* falah_aqsa.caf in Resources */,
-				A922910AB43A408A78F691A7 /* falah_makkah.caf in Resources */,
-				D699564E36F6B0779F6A27CE /* falah_madinah.caf in Resources */,
-				98356E5A2F17EA4637CCB4F9 /* falah_algeria.caf in Resources */,
-				9B1B1C6C348395CEEC4A3049 /* falah_mezghena.caf in Resources */,
-				B302B0973C5BB7A0E9A8BEC5 /* falah_boulaidi.caf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
