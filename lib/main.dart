@@ -469,6 +469,7 @@ static const Map<String, Map<String, String>> values = {
 'alimala': 'علي ملا (الحرم المكي)',
 'alimala': 'علي ملا (الحرم المكي)',
 'alimala': 'علي ملا (الحرم المكي)',
+'alimala': 'علي ملا (الحرم المكي)',
 'iqama': 'الإقامة',
 'testLock': 'اختبار الأذان (5 ثوانٍ)',
 'testLockHint': 'اقفل شاشة الآيفون الآن: سيؤذن بعد 5 ثوانٍ',
@@ -510,6 +511,7 @@ static const Map<String, Map<String, String>> values = {
 'algerie3': 'Algeria 3',
 'reunion': 'La Réunion',
 'omarhisham': 'Omar Hisham Al Arabi',
+'alimala': 'Ali Mulla (Makkah)',
 'alimala': 'Ali Mulla (Makkah)',
 'alimala': 'Ali Mulla (Makkah)',
 'alimala': 'Ali Mulla (Makkah)',
@@ -587,6 +589,13 @@ if (mounted) setState(() => _showSplash = false);
 Future<void> _setLang(String v) async {
 setState(() => _lang = v);
 final p = await SharedPreferences.getInstance();
+if (!(p.getBool('prefs_v12_aqsa_default') ?? false)) {
+  for (final pr in Prayer.values) {
+    await p.setString('prayer_muezzin_\${pr.name}', 'aqsa');
+  }
+  await p.setString('selected_muezzin', 'aqsa');
+  await p.setBool('prefs_v12_aqsa_default', true);
+}
 if (!(p.getBool('prefs_v12_aqsa_default') ?? false)) {
   for (final pr in Prayer.values) {
     await p.setString('prayer_muezzin_\${pr.name}', 'aqsa');
@@ -782,7 +791,7 @@ Prayer.maghrib: 'aqsa',
 Prayer.isha: 'aqsa',
 };
 static const List<String> _allMuezzinIds = [
-  'aqsa', 'makkah', 'madinah', 'algeria', 'algerie2', 'algerie3', 'mezghena', 'boulaidi', 'reunion', 'omarhisham', 'alimala', 'alimala', 'alimala'
+  'aqsa', 'makkah', 'madinah', 'algeria', 'algerie2', 'algerie3', 'mezghena', 'boulaidi', 'reunion', 'omarhisham', 'alimala', 'alimala', 'alimala', 'alimala'
 ];
 final Map<Prayer, int> _iqamaMins = {
 Prayer.fajr: 20,
