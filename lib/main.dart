@@ -425,6 +425,8 @@ android: AndroidNotificationDetails(
 importance: Importance.max,
 priority: Priority.high,
 playSound: true,
+enableVibration: true,
+enableVibration: true,
 ),
 ),
 androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
@@ -1524,30 +1526,6 @@ backgroundColor: _isDark ? const Color(0xFF0B1614) : const Color(0xFFF6F1E7),
 floatingActionButton: Row(
   mainAxisSize: MainAxisSize.min,
   children: [
-    FloatingActionButton.small(
-      heroTag: "test_adhan_fab",
-      backgroundColor: Colors.redAccent,
-      foregroundColor: Colors.white,
-      tooltip: "Test Adhan 5s",
-      onPressed: () async {
-        HapticFeedback.mediumImpact();
-        await NotificationService.schedule(
-          id: 9999,
-          title: "Falah • Test Adhan",
-          body: "Test notification Adhan (5s)",
-          when: DateTime.now().add(const Duration(seconds: 5)),
-          mode: PrayerAlertMode.adhan,
-          muezzinId: _muezzin,
-        );
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text("Verrouillez l'iPhone maintenant : Adhan dans 5s !"), duration: Duration(seconds: 4)),
-          );
-        }
-      },
-      child: const Icon(Icons.notifications_active, size: 20),
-    ),
-    const SizedBox(width: 8),
     FloatingActionButton.extended(
       heroTag: 'adhkar_fab',
       backgroundColor: _isDark ? const Color(0xFF152925) : Colors.white,

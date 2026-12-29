@@ -98,12 +98,12 @@
 		7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
 		7C4A21D72C747436FF84EF30 /* Pods-Runner.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"; sourceTree = "<group>"; };
-		83D1ADCCC632CA3F3C099EF8 /* falah_aqsa.caf */ = {isa = PBXFileReference; includeInIndex = 1; path = falah_aqsa.caf; sourceTree = "<group>"; };
-		84137D0BB1154F6557C0B85F /* falah_algerie2.caf */ = {isa = PBXFileReference; includeInIndex = 1; path = falah_algerie2.caf; sourceTree = "<group>"; };
+		83D1ADCCC632CA3F3C099EF8 /* falah_aqsa.caf */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = file; path = falah_aqsa.caf; sourceTree = "<group>"; };
+		84137D0BB1154F6557C0B85F /* falah_algerie2.caf */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = file; path = falah_algerie2.caf; sourceTree = "<group>"; };
 		881C3BE7B6783BA43C3A2374 /* Pods_RunnerTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_RunnerTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		91C4759D5F742AB108E18FEE /* falah_makkah.caf */ = {isa = PBXFileReference; includeInIndex = 1; path = falah_makkah.caf; sourceTree = "<group>"; };
+		91C4759D5F742AB108E18FEE /* falah_makkah.caf */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = file; path = falah_makkah.caf; sourceTree = "<group>"; };
 		928FFA7D9589C6B23C089AD5 /* Pods-Runner.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile.xcconfig"; sourceTree = "<group>"; };
-		9659744C8420CA59F9C6530A /* falah_algerie3.caf */ = {isa = PBXFileReference; includeInIndex = 1; path = falah_algerie3.caf; sourceTree = "<group>"; };
+		9659744C8420CA59F9C6530A /* falah_algerie3.caf */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = file; path = falah_algerie3.caf; sourceTree = "<group>"; };
 		9740EEB21CF90195004384FC /* Debug.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Debug.xcconfig; path = Flutter/Debug.xcconfig; sourceTree = "<group>"; };
 		9740EEB31CF90195004384FC /* Generated.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Generated.xcconfig; path = Flutter/Generated.xcconfig; sourceTree = "<group>"; };
 		97C146EE1CF9000F007C117D /* Runner.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Runner.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -115,14 +115,14 @@
 		B47B5EEE47C91182E3806FCF /* Pods-Runner.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.release.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.release.xcconfig"; sourceTree = "<group>"; };
 		BAFB30D89AF8464AA6224269 /* WatchPrayerStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchPrayerStore.swift; sourceTree = "<group>"; };
 		BAFC80CF0BEB4E46AB2022C2 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		C01721AF694ADB74C884D7B1 /* falah_boulaidi.caf */ = {isa = PBXFileReference; includeInIndex = 1; path = falah_boulaidi.caf; sourceTree = "<group>"; };
+		C01721AF694ADB74C884D7B1 /* falah_boulaidi.caf */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = file; path = falah_boulaidi.caf; sourceTree = "<group>"; };
 		C29CEB24DFB041ECA52FD6E0 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		C305883A3EC54E7986148B69 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		C367EC4C79DD31044C3F17B2 /* falah_madinah.caf */ = {isa = PBXFileReference; includeInIndex = 1; path = falah_madinah.caf; sourceTree = "<group>"; };
-		CBC6354E1917085A2C684DF0 /* falah_mezghena.caf */ = {isa = PBXFileReference; includeInIndex = 1; path = falah_mezghena.caf; sourceTree = "<group>"; };
+		C367EC4C79DD31044C3F17B2 /* falah_madinah.caf */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = file; path = falah_madinah.caf; sourceTree = "<group>"; };
+		CBC6354E1917085A2C684DF0 /* falah_mezghena.caf */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = file; path = falah_mezghena.caf; sourceTree = "<group>"; };
 		D1716A1620B249C8A21C78ED /* FalahWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FalahWatchApp.swift; sourceTree = "<group>"; };
 		E2AB4CC74D99D667391D8A52 /* QiblaHapticManager.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = QiblaHapticManager.swift; sourceTree = "<group>"; };
-		E3FD9F1946A1EDF212ED89D3 /* falah_algeria.caf */ = {isa = PBXFileReference; includeInIndex = 1; path = falah_algeria.caf; sourceTree = "<group>"; };
+		E3FD9F1946A1EDF212ED89D3 /* falah_algeria.caf */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = file; path = falah_algeria.caf; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -177,7 +177,6 @@
 				22DB6BDAE7458F77D5B8B74C /* Pods-RunnerTests.release.xcconfig */,
 				191AF9F5C9D99FF15B301DB0 /* Pods-RunnerTests.profile.xcconfig */,
 			);
-			name = Pods;
 			path = Pods;
 			sourceTree = "<group>";
 		};
@@ -359,7 +358,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastUpgradeCheck = 1510;
+				LastUpgradeCheck = 2650;
 				ORGANIZATIONNAME = "";
 				TargetAttributes = {
 					331C8080294A63A400263BE5 = {
@@ -446,9 +445,13 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -624,6 +627,7 @@
 				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
 				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
 				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
 				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
 				CLANG_WARN_STRICT_PROTOTYPES = YES;
 				CLANG_WARN_SUSPICIOUS_MOVE = YES;
@@ -773,6 +777,7 @@
 				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
 				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
 				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
 				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
 				CLANG_WARN_STRICT_PROTOTYPES = YES;
 				CLANG_WARN_SUSPICIOUS_MOVE = YES;
@@ -831,6 +836,7 @@
 				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
 				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
 				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
 				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
 				CLANG_WARN_STRICT_PROTOTYPES = YES;
 				CLANG_WARN_SUSPICIOUS_MOVE = YES;
@@ -979,6 +985,20 @@
 			};
 			name = Debug;
 		};
+		FF36AEE330E34C2E00A134A2 /* Profile */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_NAME = FalahWatchWidget;
+			};
+			name = Profile;
+		};
+		FF36AEE430E34C2E00A134A2 /* Profile */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_NAME = FalahWatch;
+			};
+			name = Profile;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -1017,6 +1037,7 @@
 			buildConfigurations = (
 				EDD1596CE25C4F5EB467E27C /* Debug */,
 				D1986186DFFB4D079B0EB53B /* Release */,
+				FF36AEE430E34C2E00A134A2 /* Profile */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -1026,6 +1047,7 @@
 			buildConfigurations = (
 				B7C7D8962E4541688AE49D45 /* Debug */,
 				366758143934468892EA64BA /* Release */,
+				FF36AEE330E34C2E00A134A2 /* Profile */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
