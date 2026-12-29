@@ -415,7 +415,7 @@ notificationDetails: NotificationDetails(
 iOS: DarwinNotificationDetails(
 presentAlert: true,
 presentBanner: true,
-presentSound: true,
+presentSound: mode != PrayerAlertMode.mute,
 interruptionLevel: InterruptionLevel.timeSensitive,
 sound: soundFile,
 ),
@@ -425,7 +425,6 @@ android: AndroidNotificationDetails(
 importance: Importance.max,
 priority: Priority.high,
 playSound: true,
-enableVibration: true,
 enableVibration: true,
 ),
 ),
@@ -465,6 +464,11 @@ static const Map<String, Map<String, String>> values = {
 'boulaidi': 'الشيخ البولعيدي (1966)',
 'algerie2': 'الجزائر 2',
 'algerie3': 'الجزائر 3',
+'reunion': 'جزيرة لا ريونيون',
+'omarhisham': 'عمر هشام العربي',
+'alimala': 'علي ملا (الحرم المكي)',
+'alimala': 'علي ملا (الحرم المكي)',
+'alimala': 'علي ملا (الحرم المكي)',
 'iqama': 'الإقامة',
 'testLock': 'اختبار الأذان (5 ثوانٍ)',
 'testLockHint': 'اقفل شاشة الآيفون الآن: سيؤذن بعد 5 ثوانٍ',
@@ -504,6 +508,11 @@ static const Map<String, Map<String, String>> values = {
 'boulaidi': 'Sheikh El Boulaidi (1966)',
 'algerie2': 'Algeria 2',
 'algerie3': 'Algeria 3',
+'reunion': 'La Réunion',
+'omarhisham': 'Omar Hisham Al Arabi',
+'alimala': 'Ali Mulla (Makkah)',
+'alimala': 'Ali Mulla (Makkah)',
+'alimala': 'Ali Mulla (Makkah)',
 'iqama': 'Iqama',
 'testLock': 'Tester Adhan (5s)',
 'testLockHint': 'Verrouillez l’iPhone maintenant : Adhan dans 5s',
@@ -578,6 +587,20 @@ if (mounted) setState(() => _showSplash = false);
 Future<void> _setLang(String v) async {
 setState(() => _lang = v);
 final p = await SharedPreferences.getInstance();
+if (!(p.getBool('prefs_v12_aqsa_default') ?? false)) {
+  for (final pr in Prayer.values) {
+    await p.setString('prayer_muezzin_\${pr.name}', 'aqsa');
+  }
+  await p.setString('selected_muezzin', 'aqsa');
+  await p.setBool('prefs_v12_aqsa_default', true);
+}
+if (!(p.getBool('prefs_v12_aqsa_default') ?? false)) {
+  for (final pr in Prayer.values) {
+    await p.setString('prayer_muezzin_\${pr.name}', 'aqsa');
+  }
+  await p.setString('selected_muezzin', 'aqsa');
+  await p.setBool('prefs_v12_aqsa_default', true);
+}
 await p.setString('app_lang', v);
 }
 Future<void> _addScale(double delta) async {
@@ -752,14 +775,14 @@ Prayer.maghrib: PrayerAlertMode.adhan,
 Prayer.isha: PrayerAlertMode.adhan,
 };
 final Map<Prayer, String> _prayerMuezzins = {
-Prayer.fajr: 'mezghena',
-Prayer.dhuhr: 'makkah',
-Prayer.asr: 'madinah',
+Prayer.fajr: 'aqsa',
+Prayer.dhuhr: 'aqsa',
+Prayer.asr: 'aqsa',
 Prayer.maghrib: 'aqsa',
-Prayer.isha: 'boulaidi',
+Prayer.isha: 'aqsa',
 };
 static const List<String> _allMuezzinIds = [
-  'aqsa', 'makkah', 'madinah', 'algeria', 'algerie2', 'algerie3', 'mezghena', 'boulaidi'
+  'aqsa', 'makkah', 'madinah', 'algeria', 'algerie2', 'algerie3', 'mezghena', 'boulaidi', 'reunion', 'omarhisham', 'alimala', 'alimala', 'alimala'
 ];
 final Map<Prayer, int> _iqamaMins = {
 Prayer.fajr: 20,
@@ -1526,6 +1549,39 @@ backgroundColor: _isDark ? const Color(0xFF0B1614) : const Color(0xFFF6F1E7),
 floatingActionButton: Row(
   mainAxisSize: MainAxisSize.min,
   children: [
+    FloatingActionButton.small(
+      heroTag: "test_adhan_fab",
+      backgroundColor: Colors.redAccent,
+      foregroundColor: Colors.white,
+      tooltip: "Test Adhan 5s",
+      onPressed: () async {
+        try {
+          HapticFeedback.mediumImpact();
+          final nextP = _nextTarget().key;
+          const pMode = PrayerAlertMode.adhan;
+          final pMuez = _muezzin;
+          await NotificationService.schedule(
+            id: 9999,
+            title: "Falah • Test",
+            body: "Notification test (5s)",
+            when: DateTime.now().add(const Duration(seconds: 5)),
+            mode: pMode,
+            muezzinId: pMuez,
+          );
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text("Verrouillez l'iPhone : notification dans 5s !"), duration: Duration(seconds: 4)),
+            );
+          }
+        } catch (e) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Erreur: $e")));
+          }
+        }
+      },
+      child: const Icon(Icons.notifications_active, size: 20),
+    ),
+    const SizedBox(width: 8),
     FloatingActionButton.extended(
       heroTag: 'adhkar_fab',
       backgroundColor: _isDark ? const Color(0xFF152925) : Colors.white,
