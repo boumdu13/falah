@@ -462,6 +462,7 @@ static const Map<String, Map<String, String>> values = {
 'mezghena': 'أذان مزغنة (الجزائر)',
 'boulaidi': 'الشيخ البولعيدي (1966)',
 'algerie2': 'الجزائر 2',
+'algerie3': 'الجزائر 3',
 'iqama': 'الإقامة',
 'testLock': 'اختبار الأذان (5 ثوانٍ)',
 'testLockHint': 'اقفل شاشة الآيفون الآن: سيؤذن بعد 5 ثوانٍ',
@@ -500,6 +501,7 @@ static const Map<String, Map<String, String>> values = {
 'mezghena': 'Mezghena Adhan (Algiers)',
 'boulaidi': 'Sheikh El Boulaidi (1966)',
 'algerie2': 'Algeria 2',
+'algerie3': 'Algeria 3',
 'iqama': 'Iqama',
 'testLock': 'Tester Adhan (5s)',
 'testLockHint': 'Verrouillez l’iPhone maintenant : Adhan dans 5s',
@@ -755,7 +757,7 @@ Prayer.maghrib: 'aqsa',
 Prayer.isha: 'boulaidi',
 };
 static const List<String> _allMuezzinIds = [
-  'aqsa', 'makkah', 'madinah', 'algeria', 'algerie2', 'mezghena', 'boulaidi'
+  'aqsa', 'makkah', 'madinah', 'algeria', 'algerie2', 'algerie3', 'mezghena', 'boulaidi'
 ];
 final Map<Prayer, int> _iqamaMins = {
 Prayer.fajr: 20,
