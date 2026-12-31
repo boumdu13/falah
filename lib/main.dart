@@ -394,6 +394,9 @@ await _plugin
 .resolvePlatformSpecificImplementation<
 IOSFlutterLocalNotificationsPlugin>()
 ?.requestPermissions(alert: true, badge: true, sound: true);
+    final androidImpl = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    await androidImpl?.requestNotificationsPermission();
+    await androidImpl?.requestExactAlarmsPermission();
 }
 static Future<void> schedule({
 required int id,
@@ -420,12 +423,14 @@ interruptionLevel: InterruptionLevel.timeSensitive,
 sound: soundFile,
 ),
 android: AndroidNotificationDetails(
-'falah$muezzinId',
-'Falah Adhan',
+mode == PrayerAlertMode.adhan ? 'falah_adhan_$muezzinId' : 'falah_vib',
+mode == PrayerAlertMode.adhan ? 'Falah Adhan ($muezzinId)' : 'Falah Vibration',
 importance: Importance.max,
 priority: Priority.high,
-playSound: true,
+playSound: mode == PrayerAlertMode.adhan,
+sound: mode == PrayerAlertMode.adhan ? RawResourceAndroidNotificationSound('falah_$muezzinId') : null,
 enableVibration: true,
+audioAttributesUsage: AudioAttributesUsage.alarm,
 ),
 ),
 androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
@@ -1029,7 +1034,7 @@ Future<void> _loadPrayerMuezzins() async {
 }
 
 Future<void> _cyclePrayerMuezzin(Prayer pr) async {
-  HapticFeedback.selectionClick();
+  HapticFeedback.selectionClick(); HapticFeedback.vibrate();
   final cur = _prayerMuezzins[pr] ?? _muezzin;
   final idx = _allMuezzinIds.indexOf(cur);
   final next = _allMuezzinIds[(idx + 1) % _allMuezzinIds.length];
@@ -1073,7 +1078,7 @@ Future<void> _loadThemeAndSunnah() async {
 }
 
 Future<void> _toggleDarkMode() async {
-  HapticFeedback.selectionClick();
+  HapticFeedback.selectionClick(); HapticFeedback.vibrate();
   final next = !_isDark;
   setState(() => _isDark = next);
   final p = await SharedPreferences.getInstance();
@@ -1298,7 +1303,7 @@ scrollController: FixedExtentScrollController(
 initialItem: muezzins.indexOf(_muezzin).clamp(0, muezzins.length - 1),
 ),
 onSelectedItemChanged: (idx) async {
-HapticFeedback.selectionClick();
+HapticFeedback.selectionClick(); HapticFeedback.vibrate();
 setState(() => _muezzin = muezzins[idx]);
 setModal(() {});
 _previewMuezzin10s(_muezzin);
@@ -1368,7 +1373,7 @@ fontSize: 12, color: Color(0xFF8C6614)),
 ),
 onChanged: (v) async {
 if (v == null) return;
-HapticFeedback.selectionClick();
+HapticFeedback.selectionClick(); HapticFeedback.vibrate();
 setState(() {
 _calcPref = v;
 _applyAutoMethodIfNeeded();
@@ -1389,7 +1394,7 @@ style: const TextStyle(
 fontSize: 14.5, fontWeight: FontWeight.w600)),
 onChanged: (v) async {
 if (v == null) return;
-HapticFeedback.selectionClick();
+HapticFeedback.selectionClick(); HapticFeedback.vibrate();
 setState(() {
 _calcPref = v;
 _calcMethod = v;
@@ -1410,7 +1415,7 @@ style: const TextStyle(
 fontSize: 14.5, fontWeight: FontWeight.w600)),
 onChanged: (v) async {
 if (v == null) return;
-HapticFeedback.selectionClick();
+HapticFeedback.selectionClick(); HapticFeedback.vibrate();
 setState(() {
 _calcPref = v;
 _calcMethod = v;
@@ -1565,7 +1570,7 @@ floatingActionButton: Row(
       icon: const Icon(Icons.auto_stories_rounded, color: Color(0xFFD4AF37)),
       label: Text(lang == 'ar' ? '\u0623\u0630\u0643\u0627\u0631' : 'Adhkar', style: lang == 'ar' ? GoogleFonts.reemKufi(fontWeight: FontWeight.bold) : const TextStyle(fontWeight: FontWeight.bold)),
       onPressed: () {
-        HapticFeedback.selectionClick();
+        HapticFeedback.selectionClick(); HapticFeedback.vibrate();
         Navigator.of(context).push(MaterialPageRoute(builder: (_) => AdhkarView(lang: lang, isDark: _isDark)));
       },
     ),
@@ -1875,7 +1880,7 @@ color: Color(0xFF8C6614),
 InkWell(
 borderRadius: BorderRadius.circular(20),
 onTap: () {
-HapticFeedback.selectionClick();
+HapticFeedback.selectionClick(); HapticFeedback.vibrate();
 setState(() => _ayahOffset++);
 },
 child: const Padding(
@@ -2097,7 +2102,7 @@ const SizedBox(height: 10),
 InkWell(
 borderRadius: BorderRadius.circular(12),
 onTap: () {
-HapticFeedback.selectionClick();
+HapticFeedback.selectionClick(); HapticFeedback.vibrate();
 setState(
 () => _showExtraTimes = !_showExtraTimes);
 },
