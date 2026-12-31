@@ -2,7 +2,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 
 class QiblaHapticService {
-  static const MethodChannel _channel = MethodChannel('falah/haptic');
+  static const MethodChannel _channel = MethodChannel('falah/haptics');
   static bool _isAligned = false;
   static int? _lastTickStep;
   static double? _smoothedAngle;
@@ -37,7 +37,7 @@ class QiblaHapticService {
     if (currentlyAligned && !_isAligned) {
       if (Platform.isAndroid) {
         try {
-          await _channel.invokeMethod('lock');
+          await _channel.invokeMethod('qiblaLock');
         } catch (_) {
           await HapticFeedback.vibrate();
         }
@@ -52,7 +52,7 @@ class QiblaHapticService {
       if (_lastTickStep != step) {
         if (Platform.isAndroid) {
           try {
-            await _channel.invokeMethod('tick');
+            await _channel.invokeMethod('qiblaTick');
           } catch (_) {
             await HapticFeedback.mediumImpact();
           }
@@ -72,7 +72,7 @@ class QiblaHapticService {
   static Future<void> tasbihTap() async {
     if (Platform.isAndroid) {
       try {
-        await _channel.invokeMethod('tick');
+        await _channel.invokeMethod('tasbihTap');
         return;
       } catch (_) {}
     }
@@ -82,7 +82,7 @@ class QiblaHapticService {
   static Future<void> tasbihMilestone() async {
     if (Platform.isAndroid) {
       try {
-        await _channel.invokeMethod('lock');
+        await _channel.invokeMethod('tasbihMilestone');
         return;
       } catch (_) {}
     }
