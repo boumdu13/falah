@@ -1544,13 +1544,9 @@ builder: (context, snap) {
 double angle = 0;
 bool aligned = false;
 if (snap.hasData) {
-double norm = snap.data!.qiblah % 360;
-                double signedDiff = norm > 180 ? norm - 360 : norm;
-                QiblaHapticService.update(signedDiff);
-if (norm > 180) norm -= 360;
-if (norm < -180) norm += 360;
-angle = norm;
-aligned = norm.abs() <= 2.5;
+angle = QiblaHapticService.smoothAngle(snap.data!.qiblah);
+                QiblaHapticService.update(angle);
+                aligned = QiblaHapticService.isCurrentlyAligned;
 
 }
 final guide = !snap.hasData || aligned
