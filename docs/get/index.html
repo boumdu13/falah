@@ -1,25 +1,41 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="fr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Falah | فلاح</title>
-<style>
-body{margin:0;font-family:-apple-system,Roboto,sans-serif;background:#17434A;color:#F8F2E4;text-align:center;padding:32px 20px}
-img{width:130px;height:130px;border-radius:28px}
-a{display:block;max-width:340px;margin:14px auto;padding:16px;border-radius:14px;background:#C99B3B;color:#1F1B18;font-weight:700;text-decoration:none}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Falah | فلاح — Redirection automatique</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #114449; color: #fff; text-align: center; padding: 40px 20px; }
+    .card { max-width: 440px; margin: 0 auto; background: #f5efe2; color: #1c2829; border-radius: 24px; padding: 32px 22px; border: 3px solid #c6a15b; box-shadow: 0 14px 34px rgba(0,0,0,0.3); }
+    img { width: 96px; height: 96px; border-radius: 22px; border: 2px solid #c6a15b; margin-bottom: 14px; }
+    h1 { font-size: 1.8rem; color: #114449; margin-bottom: 6px; }
+    p { color: #4f5e60; margin-bottom: 22px; font-size: 0.96rem; }
+    .btn { display: block; padding: 15px 18px; border-radius: 14px; font-weight: 700; text-decoration: none; margin-bottom: 12px; font-size: 1rem; }
+    .ios { background: #114449; color: #fff; }
+    .android { background: #c6a15b; color: #161616; }
+    .more { display: inline-block; margin-top: 10px; color: #114449; font-weight: 600; font-size: 0.92rem; }
+  </style>
+  <script>
+    const iosUrl = "https://apps.apple.com/app/falah-%D9%81%D9%84%D8%A7%D8%AD/id6850402275";
+    const androidUrl = "https://github.com";
+    const ua = navigator.userAgent || "";
+    window.addEventListener("DOMContentLoaded", () => {
+      if (/iPhone|iPad|iPod/i.test(ua)) {
+        window.location.href = iosUrl;
+      } else if (/Android/i.test(ua)) {
+        window.location.href = androidUrl;
+      }
+    });
+  </script>
 </head>
 <body>
-<img src="https://raw.githubusercontent.com/boumdu13/falah/main/assets/icon/falah_icon_v2_sans_chakl_1024.png" alt="Falah">
-<h1>فلاح | Falah</h1>
-<a id="ios" href="https://apps.apple.com/app/id6850402275">iPhone / iPad — App Store</a>
-<a id="android" href="https://github.com/boumdu13/falah/raw/main/releases/Falah-1.2.1.apk">Android — APK</a>
-<p>أندرويد: افتح الملف ثم اسمح بتثبيت التطبيقات من هذا المصدر<br>Android : autorisez l’installation depuis cette source</p>
-<script>
-var ua = navigator.userAgent;
-if (/android/i.test(ua)) location.replace("https://github.com/boumdu13/falah/raw/main/releases/Falah-1.2.1.apk");
-else if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) location.replace("https://apps.apple.com/app/id6850402275");
-</script>
+  <div class="card">
+    <img src="https://githubusercontent.com" alt="Falah" />
+    <h1>فلاح | Falah</h1>
+    <p>Redirection en cours… Si rien ne se passe, choisissez votre appareil ci-dessous :</p>
+    <a class="btn ios" href="https://apps.apple.com/app/falah-%D9%81%D9%84%D8%A7%D8%AD/id6850402275"> iPhone / iPad — App Store</a>
+    <a class="btn android" href="https://github.com">🤖 Android — Télécharger l'APK (86 Mo)</a>
+    <a class="more" href="https://github.io">Voir la présentation complète & les QR codes →</a>
+  </div>
 </body>
 </html>
